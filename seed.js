@@ -1,7 +1,7 @@
 // ============================================================
 // DATABASE SEED
-// Resets Atlas to 10 lessons, 4 teachers and 0 orders.
-// WARNING: This deletes existing orders.
+// I use this only when I want a clean coursework dataset again.
+// WARNING: it deletes the current lessons, teachers and orders before recreating them.
 // ============================================================
 require('dotenv').config();
 
@@ -14,7 +14,7 @@ const client = new MongoClient(
   process.env.MONGODB_URI
 );
 
-// Fixed lesson IDs make Postman testing easier.
+// I keep fixed IDs here so my Postman lessonId/teacherId variables stay predictable after a reset.
 const lessonIds = [
   '66f000000000000000000001',
   '66f000000000000000000002',
@@ -35,7 +35,7 @@ const teacherIds = [
   '77f000000000000000000004'
 ];
 
-// Coursework requires at least 10 lessons and 5 spaces each.
+// This is the starting lesson data. Every lesson begins with 5 available spaces.
 const lessonData = [
   ['Mathematics', 'Hendon', 100, 'math.svg'],
   ['Science', 'Colindale', 90, 'science.svg'],
@@ -67,15 +67,14 @@ async function seed() {
     process.env.DB_NAME || 'after_school'
   );
 
-  // Remove old coursework data before inserting the clean dataset.
+  // Clear the old data first so I do not create duplicates when reseeding.
   await db.collection('lesson').deleteMany({});
   await db.collection('order').deleteMany({});
   await db.collection('teacher').deleteMany({});
 
   await db.collection('lesson').insertMany(lessons);
 
-  // Teacher challenge: each teacher has first name, last name
-  // and one or more associated lesson IDs.
+  // Each teacher stores the lesson IDs they teach. The teacher route later uses these IDs to fetch the lesson documents.
   await db.collection('teacher').insertMany([
     {
       _id: new ObjectId(teacherIds[0]),
