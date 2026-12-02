@@ -1,6 +1,11 @@
-# CST3144 Express Back End
+# CST3144 AfterClass - Express Backend
 
-Node.js + Express REST API for the CST3144 after-school lessons application.
+Simple Node.js + Express backend for the CST3144 coursework.
+
+## Live links
+- Backend repository: https://github.com/Lvish10/CST3144-Backend
+- Render lessons route: https://m01016510-after-school.onrender.com/lessons
+- Frontend: https://lvish10.github.io/CST3144/
 
 ## Required stack
 - Node.js
@@ -9,15 +14,13 @@ Node.js + Express REST API for the CST3144 after-school lessons application.
 - MongoDB Atlas
 - Render
 
-## Local setup
-1. Copy `.env.example` to `.env`.
-2. Add your MongoDB Atlas connection string.
-3. Run `npm install`.
-4. Run `npm start`.
-5. Test `http://localhost:3000/health` and `/lessons`.
-
-The existing Atlas database already contains lessons, teachers and orders.
-`npm run seed` deletes orders and resets lessons and teachers. Run it only for an explicitly requested reset.
+## Files
+- `server.js` - middleware and REST/challenge routes
+- `seed.js` - resets coursework data to 10 lessons, 4 teachers, 0 orders
+- `export.js` - exports Atlas collections for submission
+- `public/images/` - lesson images
+- `postman/` - prepared API requests
+- `.vscode/launch.json` - Node.js debugger
 
 ## Core routes
 - `GET /lessons`
@@ -30,57 +33,30 @@ The existing Atlas database already contains lessons, teachers and orders.
 - `GET /teachers/:id/lessons`
 - `GET /enrolment/:lessonid`
 
-## Static images
-- `GET /images/:filename`
-- Missing images return HTTP 404 JSON.
+## Middleware
+- request logger middleware
+- static image middleware
+- missing-image 404 handler
 
-## Render deployment
-Use the existing **M01016510-after-school** service connected to `Lvish10/CST3144-Backend`, branch `main`.
-Do not create a second service.
-
-- Build command: `npm install`
-- Start command: `npm start`
-
-Add these environment variables in Render:
-- `MONGODB_URI`
-- `DB_NAME=after_school`
-- `FRONTEND_ORIGIN=https://lvish10.github.io`
+## Local setup
+1. Copy `.env.example` to `.env`.
+2. Add the real MongoDB Atlas connection string.
+3. Run `npm install`.
+4. Run `npm start`.
 
 Do not commit `.env` or `node_modules`.
 
-After deployment, verify:
-`https://m01016510-after-school.onrender.com/lessons`
+## VS Code search
+Search `SECTION` in `server.js`.
 
-`GET /health` also reports the deployed commit, branch and repository supplied by Render.
+Examples:
+- `SECTION 3 - LOGGER MIDDLEWARE`
+- `SECTION 6 - GET /lessons`
+- `SECTION 7 - POST /orders`
+- `SECTION 8 - PUT /lessons/:id`
+- `SECTION 9 - SEARCH CHALLENGE`
+- `SECTION 10 - TEACHERS CHALLENGE`
+- `SECTION 12 - ENROLMENT CHALLENGE`
 
-## Other routes
-
-- `GET /` — live activity dashboard
-- `GET /log-stream` — Server-Sent Events stream
-- `POST /client-events` — safe UI activity summaries
-- `GET /my-enrolments?phone=` — enrolments read from Atlas
-- `DELETE /enrolments/:orderId/:lessonId` — de-enrol one purchased space
-
-## Exports
-
-Run `npm run export` for an actual Atlas snapshot, without resetting data.
-`EXPORT_DIR=../supporting-files/database` writes outside both repositories in the shared workspace.
-Without that setting, the destination is the ignored `database-exports/` folder.
-Exports use Extended JSON to preserve ObjectIds, dates and number types.
-
-## Learning and debugging
-
-Open `.vscode/launch.json` with **Run and Debug → Run AfterClass Backend**.
-Read `docs/API-GUIDE.md`, `docs/RENDER-GUIDE.md` and `docs/BACKEND-LOGGING-GUIDE.md`.
-The Postman collection and Local/Render environments are in `postman/`.
-
-This is a learning project. Phone lookup is not authentication. Separate order and lesson requests are not an atomic reservation system.
-
-
-## Audit and submission documentation
-- [Data model](docs/DATA-MODEL.md)
-- [Test matrix](docs/TEST-MATRIX.md)
-- [Evidence index](docs/EVIDENCE-INDEX.md)
-- [Final audit report](docs/FINAL-AUDIT-REPORT.md)
-- [Submission checklist](docs/SUBMISSION-CHECKLIST.md)
-- [Security guide](docs/SECURITY-GUIDE.md)
+## Database reset warning
+`npm run seed` deletes current orders and restores the original coursework dataset. Use only when a reset is intentionally required.
