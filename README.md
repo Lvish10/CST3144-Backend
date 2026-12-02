@@ -11,11 +11,10 @@ This is the Node.js + Express backend for my CST3144 AfterClass coursework.
 
 ## Complete technical guide
 
-The full project guide is kept in the frontend repository:
+- [Markdown guide](guides/CST3144-AFTERCLASS-COMPLETE-GUIDE.md)
+- [PDF guide](guides/CST3144-AFTERCLASS-COMPLETE-GUIDE.pdf)
 
-https://github.com/Lvish10/CST3144/blob/main/guides/CST3144-AFTERCLASS-COMPLETE-GUIDE.md
-
-It covers both repositories, MongoDB Atlas, Render, Postman, local setup, challenge tasks, demo explanation and final submission.
+The guide covers both repositories, MongoDB Atlas, Render, Postman, local setup, challenge tasks, demo explanation and final submission.
 
 ## What is in this repo
 - `server.js` - Express middleware and API routes
