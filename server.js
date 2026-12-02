@@ -1031,6 +1031,8 @@ async function start() {
     console.log('');
     console.log('[STARTUP] Postman collection file:');
     console.log('postman/CST3144_AfterClass.postman_collection.json');
+    console.log('[STARTUP] GitHub Postman collection:');
+    console.log('https://github.com/Lvish10/CST3144-Backend/blob/main/postman/CST3144_AfterClass.postman_collection.json');
     console.log('============================================================');
   });
 }
