@@ -1,5 +1,6 @@
 // ============================================================
 // SECTION 1 - IMPORTS AND SETTINGS
+// Search "SECTION" in VS Code to move quickly through this file.
 // ============================================================
 require('dotenv').config();
 
@@ -14,10 +15,41 @@ const PORT = process.env.PORT || 3000;
 const client = new MongoClient(process.env.MONGODB_URI);
 let db;
 
+// A simple request number makes Render logs easier to follow.
+let requestNumber = 0;
+
+
 // ============================================================
-// SECTION 2 - JSON AND CORS MIDDLEWARE
-// express.json() reads JSON request bodies.
-// CORS allows the Vue frontend to call this Express API.
+// SECTION 2 - SMALL LOGGING HELPERS
+// These helpers only make the console output easier to read.
+// They do NOT replace the required logger middleware.
+// ============================================================
+
+// Return REQ-0001, REQ-0002, etc.
+function nextRequestId() {
+  requestNumber += 1;
+  return `REQ-${String(requestNumber).padStart(4, '0')}`;
+}
+
+// Print one clearly labelled step for the current request.
+function logStep(req, label, message) {
+  console.log(`[${req.requestId}] [${label}] ${message}`);
+}
+
+// Hide most of a phone number before showing it in public logs.
+function maskPhone(phone) {
+  const value = String(phone || '');
+
+  if (value.length <= 2) return '**';
+
+  return '*'.repeat(value.length - 2) + value.slice(-2);
+}
+
+
+// ============================================================
+// SECTION 3 - JSON AND CORS MIDDLEWARE
+// express.json() reads JSON request bodies sent by Vue/Postman.
+// CORS allows GitHub Pages to call the Render backend.
 // ============================================================
 app.use(express.json());
 
@@ -26,9 +58,9 @@ app.use((req, res, next) => {
 
   res.header('Access-Control-Allow-Origin', allowedOrigin);
   res.header('Access-Control-Allow-Headers', 'Content-Type');
-  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
+  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
 
-  // Browser may send an OPTIONS preflight request before POST/PUT.
+  // Browsers can send OPTIONS before POST/PUT/DELETE.
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
   }
@@ -36,79 +68,124 @@ app.use((req, res, next) => {
   next();
 });
 
+
 // ============================================================
-// SECTION 3 - LOGGER MIDDLEWARE
-// Coursework requirement: log EVERY request to the server console.
-// These messages appear in the VS Code terminal and Render Runtime Logs.
+// SECTION 4 - REQUIRED LOGGER MIDDLEWARE
+// Coursework requirement:
+// "logger middleware that outputs all requests to the server console".
+//
+// This runs BEFORE the routes.
+// It appears in:
+// - VS Code terminal when running locally
+// - Render -> Logs when hosted
 // ============================================================
 app.use((req, res, next) => {
   const start = Date.now();
 
-  console.log('--------------------------------------------------');
-  console.log('[REQUEST]');
-  console.log('Method:', req.method);
-  console.log('URL:', req.originalUrl);
-  console.log('Time:', new Date().toISOString());
+  req.requestId = nextRequestId();
 
-  // When the response finishes, show status and total duration.
+  console.log('');
+  console.log('============================================================');
+  logStep(req, 'REQUEST', 'A request entered the Express server.');
+  logStep(req, 'HTTP', `Method: ${req.method}`);
+  logStep(req, 'HTTP', `URL: ${req.originalUrl}`);
+  logStep(req, 'TIME', new Date().toISOString());
+
+  // When Express finishes the response, show the final result.
   res.on('finish', () => {
-    console.log('[RESPONSE]');
-    console.log('Status:', res.statusCode);
-    console.log('Duration:', Date.now() - start, 'ms');
-    console.log('--------------------------------------------------');
+    logStep(req, 'RESPONSE', `HTTP status: ${res.statusCode}`);
+    logStep(req, 'TIME', `Completed in ${Date.now() - start} ms`);
+    console.log('============================================================');
   });
 
   next();
 });
 
+
 // ============================================================
-// SECTION 4 - STATIC IMAGE MIDDLEWARE
-// Coursework requirement: return lesson images or an error.
-// Example: GET /images/math.svg
+// SECTION 5 - STATIC IMAGE MIDDLEWARE
+// Coursework requirement:
+// return lesson images or an error when the image does not exist.
+//
+// Example Postman/browser request:
+// GET /images/math.svg
 // ============================================================
 app.use(
   '/images',
+  (req, res, next) => {
+    logStep(req, 'ROUTE', `Static image request: /images${req.path}`);
+    logStep(req, 'SOURCE', 'Reading file from backend/public/images/');
+    logStep(req, 'POSTMAN', 'Matching request: 03 - Static Image Middleware');
+    next();
+  },
   express.static(path.join(__dirname, 'public', 'images'))
 );
 
-// If express.static() cannot find the image, this route returns 404.
+// Runs only if express.static() could not find the file.
 app.use('/images', (req, res) => {
-  console.log('[STATIC IMAGE] File not found:', req.path);
+  logStep(req, 'RESULT', `Image not found: ${req.path}`);
 
   res.status(404).json({
     error: 'Lesson image not found'
   });
 });
 
+
 // ============================================================
-// SECTION 5 - SIMPLE ROOT STATUS
-// Useful for checking that the hosted Express server is running.
+// SECTION 6 - ROOT STATUS
+// Simple endpoint used to confirm that Express is running.
 // ============================================================
 app.get('/', (req, res) => {
+  logStep(req, 'ROUTE', 'GET /');
+  logStep(req, 'ACTION', 'Returning a simple API status message.');
+
   res.json({
     message: 'After-school API is running'
   });
 });
 
+
 // ============================================================
-// SECTION 6 - GET /lessons
-// Coursework REST requirement.
-// Returns every lesson from MongoDB Atlas as JSON.
+// SECTION 7 - GET /lessons
+// REQUIRED REST ROUTE.
+//
+// FRONTEND:
+// app.js -> loadLessons()
+//
+// POSTMAN:
+// 01 - Core REST Requirements -> GET All Lessons
+//
+// DATABASE:
+// after_school -> lesson collection
+//
+// MONGODB OPERATION:
+// find({}) -> toArray()
 // ============================================================
 app.get('/lessons', async (req, res) => {
   try {
-    console.log('[DATABASE] lesson.find({})');
+    logStep(req, 'ROUTE', 'GET /lessons');
+    logStep(req, 'FRONTEND', 'Called by Vue loadLessons().');
+    logStep(req, 'POSTMAN', '01 Core -> GET All Lessons');
+    logStep(req, 'DATABASE', 'Database: after_school');
+    logStep(req, 'DATABASE', 'Collection: lesson');
+    logStep(req, 'DATABASE', 'Operation: lesson.find({}).toArray()');
 
     const lessons = await db
       .collection('lesson')
       .find({})
       .toArray();
 
-    console.log('[DATABASE] Lessons returned:', lessons.length);
+    logStep(req, 'RESULT', `MongoDB returned ${lessons.length} lesson(s).`);
+    logStep(
+      req,
+      'RESULT',
+      `Topics: ${lessons.map(lesson => lesson.topic).join(', ')}`
+    );
+    logStep(req, 'SEND', 'Sending lesson array to Vue/Postman as JSON.');
 
     res.json(lessons);
   } catch (error) {
-    console.error('[ERROR] GET /lessons:', error.message);
+    logStep(req, 'ERROR', `GET /lessons failed: ${error.message}`);
 
     res.status(500).json({
       error: 'Could not retrieve lessons'
@@ -116,10 +193,22 @@ app.get('/lessons', async (req, res) => {
   }
 });
 
+
 // ============================================================
-// SECTION 7 - POST /orders
-// Coursework REST requirement.
-// Saves a new order in the MongoDB Atlas order collection.
+// SECTION 8 - POST /orders
+// REQUIRED REST ROUTE.
+//
+// FRONTEND:
+// app.js -> checkout()
+//
+// POSTMAN:
+// 01 - Core REST Requirements -> POST New Order
+//
+// DATABASE:
+// after_school -> order collection
+//
+// MONGODB OPERATION:
+// insertOne(order)
 // ============================================================
 app.post('/orders', async (req, res) => {
   try {
@@ -131,7 +220,14 @@ app.post('/orders', async (req, res) => {
       items
     } = req.body;
 
-    // Simple validation for the required order fields.
+    logStep(req, 'ROUTE', 'POST /orders');
+    logStep(req, 'FRONTEND', 'Called by Vue checkout().');
+    logStep(req, 'POSTMAN', '01 Core -> POST New Order');
+    logStep(req, 'INPUT', `Customer phone: ${maskPhone(phone)}`);
+    logStep(req, 'INPUT', `Lesson IDs: ${JSON.stringify(lessonIDs || [])}`);
+    logStep(req, 'INPUT', `Number of spaces: ${numberOfSpaces}`);
+
+    // Validate the minimum order fields required by the coursework.
     if (
       typeof name !== 'string' ||
       !name.trim() ||
@@ -142,6 +238,8 @@ app.post('/orders', async (req, res) => {
       !Number.isInteger(numberOfSpaces) ||
       numberOfSpaces <= 0
     ) {
+      logStep(req, 'VALIDATION', 'Order rejected because required data is invalid.');
+
       return res.status(400).json({
         error: 'Invalid order data'
       });
@@ -156,21 +254,23 @@ app.post('/orders', async (req, res) => {
       createdAt: new Date()
     };
 
-    console.log('[DATABASE] order.insertOne(...)');
-    console.log('[DATABASE] Spaces purchased:', numberOfSpaces);
+    logStep(req, 'DATABASE', 'Database: after_school');
+    logStep(req, 'DATABASE', 'Collection: order');
+    logStep(req, 'DATABASE', 'Operation: order.insertOne(order)');
 
     const result = await db
       .collection('order')
       .insertOne(order);
 
-    console.log('[DATABASE] Order saved:', result.insertedId.toString());
+    logStep(req, 'RESULT', `Order inserted with ID: ${result.insertedId}`);
+    logStep(req, 'SEND', 'Sending HTTP 201 with the new orderId.');
 
     res.status(201).json({
       message: 'Order saved',
       orderId: result.insertedId
     });
   } catch (error) {
-    console.error('[ERROR] POST /orders:', error.message);
+    logStep(req, 'ERROR', `POST /orders failed: ${error.message}`);
 
     res.status(500).json({
       error: 'Could not save order'
@@ -178,11 +278,27 @@ app.post('/orders', async (req, res) => {
   }
 });
 
+
 // ============================================================
-// SECTION 8 - PUT /lessons/:id
-// Coursework REST requirement.
-// Can SET any allowed lesson attribute to a supplied value.
-// It is not limited to increasing/decreasing space.
+// SECTION 9 - PUT /lessons/:id
+// REQUIRED REST ROUTE.
+//
+// FRONTEND:
+// app.js -> checkout() after the order is submitted.
+//
+// POSTMAN:
+// 01 Core -> PUT Lesson Space
+// 01 Core -> PUT Lesson Price
+//
+// DATABASE:
+// after_school -> lesson collection
+//
+// MONGODB OPERATION:
+// findOneAndUpdate({ _id }, { $set: update })
+//
+// IMPORTANT COURSEWORK POINT:
+// This SETS a field to a supplied value.
+// It is NOT limited to increment/decrement.
 // ============================================================
 app.put('/lessons/:id', async (req, res) => {
   try {
@@ -202,15 +318,23 @@ app.put('/lessons/:id', async (req, res) => {
       }
     }
 
+    logStep(req, 'ROUTE', 'PUT /lessons/:id');
+    logStep(req, 'FRONTEND', 'Used by Vue checkout() to save final spaces.');
+    logStep(req, 'POSTMAN', '01 Core -> PUT Lesson Space / PUT Lesson Price');
+    logStep(req, 'INPUT', `Lesson ID: ${req.params.id}`);
+    logStep(req, 'INPUT', `Fields to set: ${JSON.stringify(update)}`);
+
     if (Object.keys(update).length === 0) {
+      logStep(req, 'VALIDATION', 'No allowed lesson fields were supplied.');
+
       return res.status(400).json({
         error: 'No valid lesson attributes supplied'
       });
     }
 
-    console.log('[DATABASE] lesson.findOneAndUpdate(...)');
-    console.log('[DATABASE] Lesson ID:', req.params.id);
-    console.log('[DATABASE] New values:', update);
+    logStep(req, 'DATABASE', 'Database: after_school');
+    logStep(req, 'DATABASE', 'Collection: lesson');
+    logStep(req, 'DATABASE', 'Operation: findOneAndUpdate() with $set');
 
     const lesson = await db
       .collection('lesson')
@@ -221,14 +345,23 @@ app.put('/lessons/:id', async (req, res) => {
       );
 
     if (!lesson) {
+      logStep(req, 'RESULT', 'No lesson matched that ObjectId.');
+
       return res.status(404).json({
         error: 'Lesson not found'
       });
     }
 
+    logStep(
+      req,
+      'RESULT',
+      `Updated lesson: ${lesson.topic}; space=${lesson.space}; price=${lesson.price}`
+    );
+    logStep(req, 'SEND', 'Sending the updated lesson document as JSON.');
+
     res.json(lesson);
   } catch (error) {
-    console.error('[ERROR] PUT /lessons/:id:', error.message);
+    logStep(req, 'ERROR', `PUT /lessons/:id failed: ${error.message}`);
 
     res.status(400).json({
       error: 'Invalid lesson ID or update'
@@ -236,30 +369,60 @@ app.put('/lessons/:id', async (req, res) => {
   }
 });
 
+
 // ============================================================
-// SECTION 9 - SEARCH CHALLENGE
+// SECTION 10 - SEARCH CHALLENGE
+// REQUIRED CHALLENGE - 6%.
+//
+// ROUTE:
 // GET /search?q=
-// Search happens in Express/MongoDB, not by filtering in Vue.
-// Searches topic, location, price and space.
+//
+// FRONTEND:
+// app.js -> searchLessons()
+//
+// POSTMAN:
+// 02 - Challenge Tasks -> Search Lessons
+//
+// DATABASE:
+// after_school -> lesson collection
+//
+// SEARCHES:
+// topic, location, price and space.
+//
+// The search happens HERE in MongoDB, not by filtering in Vue.
 // ============================================================
 app.get('/search', async (req, res) => {
   try {
     const query = String(req.query.q || '').trim();
 
-    // Empty search returns every lesson.
+    logStep(req, 'ROUTE', 'GET /search?q=');
+    logStep(req, 'FRONTEND', 'Called by Vue searchLessons().');
+    logStep(req, 'POSTMAN', '02 Challenges -> Search Lessons');
+    logStep(req, 'INPUT', `Search text: "${query}"`);
+    logStep(req, 'DATABASE', 'Database: after_school');
+    logStep(req, 'DATABASE', 'Collection: lesson');
+
     if (!query) {
+      logStep(req, 'DATABASE', 'Empty query -> lesson.find({}).toArray()');
+
       const lessons = await db
         .collection('lesson')
         .find({})
         .toArray();
 
+      logStep(req, 'RESULT', `Returned all ${lessons.length} lessons.`);
+
       return res.json(lessons);
     }
 
-    // Escape special regex characters entered by the user.
-    const safeQuery = query.replace(/[.*+?^$()|[]\\{}]/g, '\\$&');
+    // Escape characters that have a special meaning in regular expressions.
+    const safeQuery = query.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
 
-    console.log('[DATABASE] Searching lesson collection for:', query);
+    logStep(
+      req,
+      'DATABASE',
+      'Operation: lesson.find({ $or: topic, location, price, space })'
+    );
 
     const lessons = await db
       .collection('lesson')
@@ -299,11 +462,19 @@ app.get('/search', async (req, res) => {
       })
       .toArray();
 
-    console.log('[DATABASE] Search matches:', lessons.length);
+    logStep(req, 'RESULT', `Search returned ${lessons.length} lesson(s).`);
+    logStep(
+      req,
+      'RESULT',
+      lessons.length
+        ? `Matched topics: ${lessons.map(lesson => lesson.topic).join(', ')}`
+        : 'No matching lessons.'
+    );
+    logStep(req, 'SEND', 'Sending search result array to Vue/Postman.');
 
     res.json(lessons);
   } catch (error) {
-    console.error('[ERROR] GET /search:', error.message);
+    logStep(req, 'ERROR', `GET /search failed: ${error.message}`);
 
     res.status(500).json({
       error: 'Search failed'
@@ -311,22 +482,47 @@ app.get('/search', async (req, res) => {
   }
 });
 
+
 // ============================================================
-// SECTION 10 - TEACHERS CHALLENGE
-// GET /teachers returns every teacher.
+// SECTION 11 - TEACHERS CHALLENGE
+// REQUIRED CHALLENGE - 8%.
+//
+// ROUTE:
+// GET /teachers
+//
+// FRONTEND:
+// app.js -> loadTeachers()
+//
+// POSTMAN:
+// 02 Challenges -> GET Teachers
+//
+// DATABASE:
+// after_school -> teacher collection
 // ============================================================
 app.get('/teachers', async (req, res) => {
   try {
-    console.log('[DATABASE] teacher.find({})');
+    logStep(req, 'ROUTE', 'GET /teachers');
+    logStep(req, 'FRONTEND', 'Called by Vue loadTeachers().');
+    logStep(req, 'POSTMAN', '02 Challenges -> GET Teachers');
+    logStep(req, 'DATABASE', 'Database: after_school');
+    logStep(req, 'DATABASE', 'Collection: teacher');
+    logStep(req, 'DATABASE', 'Operation: teacher.find({}).toArray()');
 
     const teachers = await db
       .collection('teacher')
       .find({})
       .toArray();
 
+    logStep(req, 'RESULT', `MongoDB returned ${teachers.length} teacher(s).`);
+    logStep(
+      req,
+      'RESULT',
+      `Teachers: ${teachers.map(t => `${t.firstName} ${t.lastName}`).join(', ')}`
+    );
+
     res.json(teachers);
   } catch (error) {
-    console.error('[ERROR] GET /teachers:', error.message);
+    logStep(req, 'ERROR', `GET /teachers failed: ${error.message}`);
 
     res.status(500).json({
       error: 'Could not retrieve teachers'
@@ -334,14 +530,33 @@ app.get('/teachers', async (req, res) => {
   }
 });
 
+
 // ============================================================
-// SECTION 11 - TEACHER LESSONS
+// SECTION 12 - TEACHER LESSONS
+// Part of the Teachers challenge.
+//
+// ROUTE:
 // GET /teachers/:id/lessons
-// Finds one teacher, then retrieves all lessons in lessonIDs.
+//
+// FRONTEND:
+// app.js -> loadTeacherLessons()
+//
+// POSTMAN:
+// 02 Challenges -> GET Teacher Lessons
+//
+// DATABASE FLOW:
+// 1. teacher.findOne({ _id })
+// 2. read teacher.lessonIDs
+// 3. lesson.find({ _id: { $in: lessonIDs } })
 // ============================================================
 app.get('/teachers/:id/lessons', async (req, res) => {
   try {
-    console.log('[DATABASE] teacher.findOne(...)');
+    logStep(req, 'ROUTE', 'GET /teachers/:id/lessons');
+    logStep(req, 'FRONTEND', 'Called after user selects a teacher.');
+    logStep(req, 'POSTMAN', '02 Challenges -> GET Teacher Lessons');
+    logStep(req, 'INPUT', `Teacher ID: ${req.params.id}`);
+    logStep(req, 'DATABASE', 'Step 1 - Collection: teacher');
+    logStep(req, 'DATABASE', 'Operation: teacher.findOne({ _id })');
 
     const teacher = await db
       .collection('teacher')
@@ -350,16 +565,30 @@ app.get('/teachers/:id/lessons', async (req, res) => {
       });
 
     if (!teacher) {
+      logStep(req, 'RESULT', 'Teacher not found.');
+
       return res.status(404).json({
         error: 'Teacher not found'
       });
     }
 
+    logStep(
+      req,
+      'RESULT',
+      `Teacher found: ${teacher.firstName} ${teacher.lastName}`
+    );
+    logStep(
+      req,
+      'RESULT',
+      `Associated lessonIDs: ${JSON.stringify(teacher.lessonIDs)}`
+    );
+
     const lessonObjectIds = teacher.lessonIDs.map(
       id => new ObjectId(id)
     );
 
-    console.log('[DATABASE] lesson.find({ _id: { $in: [...] } })');
+    logStep(req, 'DATABASE', 'Step 2 - Collection: lesson');
+    logStep(req, 'DATABASE', 'Operation: lesson.find({ _id: { $in: [...] } })');
 
     const lessons = await db
       .collection('lesson')
@@ -370,9 +599,20 @@ app.get('/teachers/:id/lessons', async (req, res) => {
       })
       .toArray();
 
+    logStep(req, 'RESULT', `Returned ${lessons.length} linked lesson(s).`);
+    logStep(
+      req,
+      'RESULT',
+      `Lesson topics: ${lessons.map(lesson => lesson.topic).join(', ')}`
+    );
+
     res.json(lessons);
   } catch (error) {
-    console.error('[ERROR] GET /teachers/:id/lessons:', error.message);
+    logStep(
+      req,
+      'ERROR',
+      `GET /teachers/:id/lessons failed: ${error.message}`
+    );
 
     res.status(400).json({
       error: 'Invalid teacher ID'
@@ -380,16 +620,40 @@ app.get('/teachers/:id/lessons', async (req, res) => {
   }
 });
 
+
 // ============================================================
-// SECTION 12 - ENROLMENT CHALLENGE
+// SECTION 13 - ENROLMENT CHALLENGE
+// REQUIRED CHALLENGE - 6%.
+//
+// ROUTE:
 // GET /enrolment/:lessonid
-// Returns how many slots have already been purchased.
+//
+// POSTMAN:
+// 02 Challenges -> GET Enrolment
+//
+// DATABASE:
+// after_school -> order collection
+//
+// PURPOSE:
+// Return the NUMBER OF SLOTS ALREADY PURCHASED for one lesson.
+//
+// This required challenge works independently of the extra
+// "My Enrolments" feature below.
 // ============================================================
 app.get('/enrolment/:lessonid', async (req, res) => {
   try {
     const lessonId = req.params.lessonid;
 
-    console.log('[DATABASE] Finding orders containing lesson:', lessonId);
+    logStep(req, 'ROUTE', 'GET /enrolment/:lessonid');
+    logStep(req, 'POSTMAN', '02 Challenges -> GET Enrolment');
+    logStep(req, 'INPUT', `Lesson ID: ${lessonId}`);
+    logStep(req, 'DATABASE', 'Database: after_school');
+    logStep(req, 'DATABASE', 'Collection: order');
+    logStep(
+      req,
+      'DATABASE',
+      'Operation: order.find({ lessonIDs: lessonId }).toArray()'
+    );
 
     const orders = await db
       .collection('order')
@@ -398,30 +662,41 @@ app.get('/enrolment/:lessonid', async (req, res) => {
       })
       .toArray();
 
+    logStep(req, 'RESULT', `Matching order documents: ${orders.length}`);
+
     let enrolment = 0;
 
     for (const order of orders) {
-      // Current order format stores quantity for each lesson.
       const item = Array.isArray(order.items)
         ? order.items.find(entry => entry.lessonId === lessonId)
         : null;
 
-      if (item) {
-        enrolment += Number(item.quantity) || 0;
-      } else {
-        // Simple fallback for older orders.
-        enrolment += 1;
-      }
+      const quantity = item
+        ? Number(item.quantity) || 0
+        : 1;
+
+      enrolment += quantity;
+
+      logStep(
+        req,
+        'CALCULATION',
+        `Order ${order._id}: +${quantity}; running total=${enrolment}`
+      );
     }
 
-    console.log('[DATABASE] Enrolment total:', enrolment);
+    logStep(req, 'RESULT', `Final purchased-slot enrolment: ${enrolment}`);
+    logStep(req, 'SEND', 'Sending lessonId and enrolment number as JSON.');
 
     res.json({
       lessonId,
       enrolment
     });
   } catch (error) {
-    console.error('[ERROR] GET /enrolment/:lessonid:', error.message);
+    logStep(
+      req,
+      'ERROR',
+      `GET /enrolment/:lessonid failed: ${error.message}`
+    );
 
     res.status(500).json({
       error: 'Could not calculate enrolment'
@@ -429,12 +704,306 @@ app.get('/enrolment/:lessonid', async (req, res) => {
   }
 });
 
+
 // ============================================================
-// SECTION 13 - START SERVER
-// Connect to Atlas first, then start Express.
+// SECTION 14 - EXTRA: MY ENROLMENTS
+// EXTRA FEATURE - not required for the 6% enrolment challenge.
+//
+// ROUTE:
+// GET /my-enrolments?phone=
+//
+// FRONTEND:
+// "My Enrolments" page -> loadMyEnrolments()
+//
+// POSTMAN:
+// 04 Extras -> GET My Enrolments
+//
+// DATABASE FLOW:
+// 1. order.find({ phone })
+// 2. for each active item, lesson.findOne({ _id })
+// 3. return the real Atlas-backed enrolment list
+//
+// IMPORTANT:
+// No localStorage is used as the persistent source of truth.
+// ============================================================
+app.get('/my-enrolments', async (req, res) => {
+  try {
+    const phone = String(req.query.phone || '').trim();
+
+    logStep(req, 'ROUTE', 'GET /my-enrolments?phone=');
+    logStep(req, 'FRONTEND', 'Called by Vue loadMyEnrolments().');
+    logStep(req, 'POSTMAN', '04 Extras -> GET My Enrolments');
+    logStep(req, 'INPUT', `Phone lookup: ${maskPhone(phone)}`);
+
+    if (!/^\d+$/.test(phone)) {
+      logStep(req, 'VALIDATION', 'Phone must contain numbers only.');
+
+      return res.status(400).json({
+        error: 'Enter a valid phone number'
+      });
+    }
+
+    logStep(req, 'DATABASE', 'Database: after_school');
+    logStep(req, 'DATABASE', 'Step 1 - Collection: order');
+    logStep(req, 'DATABASE', 'Operation: order.find({ phone }).toArray()');
+
+    const orders = await db
+      .collection('order')
+      .find({ phone })
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    logStep(req, 'RESULT', `Orders found for that phone: ${orders.length}`);
+
+    const enrolments = [];
+
+    for (const order of orders) {
+      const items = Array.isArray(order.items)
+        ? order.items
+        : [];
+
+      for (const item of items) {
+        const quantity = Number(item.quantity) || 0;
+
+        // Quantity 0 means this lesson was fully de-enrolled.
+        if (quantity <= 0) continue;
+
+        logStep(req, 'DATABASE', 'Step 2 - Collection: lesson');
+        logStep(
+          req,
+          'DATABASE',
+          `Operation: lesson.findOne({ _id: ObjectId("${item.lessonId}") })`
+        );
+
+        const lesson = await db
+          .collection('lesson')
+          .findOne({
+            _id: new ObjectId(item.lessonId)
+          });
+
+        if (!lesson) continue;
+
+        enrolments.push({
+          orderId: order._id,
+          lessonId: lesson._id,
+          topic: lesson.topic,
+          location: lesson.location,
+          price: lesson.price,
+          image: lesson.image,
+          quantity,
+          availableSpace: lesson.space
+        });
+
+        logStep(
+          req,
+          'RESULT',
+          `Added enrolment: ${lesson.topic} x ${quantity}`
+        );
+      }
+    }
+
+    logStep(
+      req,
+      'RESULT',
+      `Returning ${enrolments.length} active enrolment entrie(s).`
+    );
+    logStep(req, 'SEND', 'Sending Atlas-backed enrolments to Vue/Postman.');
+
+    res.json({
+      phone,
+      enrolments
+    });
+  } catch (error) {
+    logStep(req, 'ERROR', `GET /my-enrolments failed: ${error.message}`);
+
+    res.status(500).json({
+      error: 'Could not load enrolments'
+    });
+  }
+});
+
+
+// ============================================================
+// SECTION 15 - EXTRA: DE-ENROL ONE SPACE
+// EXTRA FEATURE - not required for the coursework challenge.
+//
+// ROUTE:
+// DELETE /enrolments/:orderId/:lessonId
+//
+// FRONTEND:
+// My Enrolments -> deEnrol()
+//
+// POSTMAN:
+// 04 Extras -> DELETE One Enrolment
+//
+// DATABASE FLOW:
+// 1. order.findOne({ _id })
+// 2. reduce/remove one quantity in order.items
+// 3. order.updateOne(...)
+// 4. lesson.findOne({ _id })
+// 5. lesson.updateOne({ $set: { space: old + 1 } })
+//
+// RESULT:
+// One purchased slot is removed and one lesson space becomes
+// available again in Atlas.
+// ============================================================
+app.delete('/enrolments/:orderId/:lessonId', async (req, res) => {
+  try {
+    const { orderId, lessonId } = req.params;
+
+    logStep(req, 'ROUTE', 'DELETE /enrolments/:orderId/:lessonId');
+    logStep(req, 'FRONTEND', 'Called by Vue deEnrol().');
+    logStep(req, 'POSTMAN', '04 Extras -> DELETE One Enrolment');
+    logStep(req, 'INPUT', `Order ID: ${orderId}`);
+    logStep(req, 'INPUT', `Lesson ID: ${lessonId}`);
+
+    logStep(req, 'DATABASE', 'Database: after_school');
+    logStep(req, 'DATABASE', 'Step 1 - Collection: order');
+    logStep(req, 'DATABASE', 'Operation: order.findOne({ _id })');
+
+    const order = await db
+      .collection('order')
+      .findOne({
+        _id: new ObjectId(orderId)
+      });
+
+    if (!order) {
+      logStep(req, 'RESULT', 'Order not found.');
+
+      return res.status(404).json({
+        error: 'Order not found'
+      });
+    }
+
+    const items = Array.isArray(order.items)
+      ? order.items.map(item => ({ ...item }))
+      : [];
+
+    const itemIndex = items.findIndex(
+      item => item.lessonId === lessonId
+    );
+
+    if (itemIndex === -1) {
+      logStep(req, 'RESULT', 'Lesson is not present in this order.');
+
+      return res.status(404).json({
+        error: 'Lesson not found in order'
+      });
+    }
+
+    const oldQuantity = Number(items[itemIndex].quantity) || 0;
+
+    if (oldQuantity <= 0) {
+      return res.status(400).json({
+        error: 'No purchased space remains to remove'
+      });
+    }
+
+    // Decrease one purchased slot.
+    if (oldQuantity === 1) {
+      items.splice(itemIndex, 1);
+    } else {
+      items[itemIndex].quantity = oldQuantity - 1;
+    }
+
+    const newNumberOfSpaces = Math.max(
+      0,
+      Number(order.numberOfSpaces || 0) - 1
+    );
+
+    const newLessonIDs = items.map(item => item.lessonId);
+
+    logStep(req, 'DATABASE', 'Step 2 - Collection: order');
+    logStep(req, 'DATABASE', 'Operation: order.updateOne({ $set: ... })');
+
+    await db
+      .collection('order')
+      .updateOne(
+        { _id: new ObjectId(orderId) },
+        {
+          $set: {
+            items,
+            lessonIDs: newLessonIDs,
+            numberOfSpaces: newNumberOfSpaces
+          }
+        }
+      );
+
+    logStep(
+      req,
+      'RESULT',
+      `Order quantity changed from ${oldQuantity} to ${oldQuantity - 1}.`
+    );
+
+    logStep(req, 'DATABASE', 'Step 3 - Collection: lesson');
+    logStep(req, 'DATABASE', 'Operation: lesson.findOne({ _id })');
+
+    const lesson = await db
+      .collection('lesson')
+      .findOne({
+        _id: new ObjectId(lessonId)
+      });
+
+    if (!lesson) {
+      return res.status(404).json({
+        error: 'Lesson not found'
+      });
+    }
+
+    const restoredSpace = Number(lesson.space || 0) + 1;
+
+    logStep(req, 'DATABASE', 'Step 4 - Collection: lesson');
+    logStep(
+      req,
+      'DATABASE',
+      `Operation: lesson.updateOne({ $set: { space: ${restoredSpace} } })`
+    );
+
+    await db
+      .collection('lesson')
+      .updateOne(
+        { _id: new ObjectId(lessonId) },
+        {
+          $set: {
+            space: restoredSpace
+          }
+        }
+      );
+
+    logStep(
+      req,
+      'RESULT',
+      `Lesson "${lesson.topic}" space restored from ${lesson.space} to ${restoredSpace}.`
+    );
+    logStep(req, 'SEND', 'Sending de-enrol success response.');
+
+    res.json({
+      message: 'De-enrolled successfully',
+      lessonId,
+      remainingQuantity: oldQuantity - 1,
+      restoredSpace
+    });
+  } catch (error) {
+    logStep(req, 'ERROR', `DELETE enrolment failed: ${error.message}`);
+
+    res.status(400).json({
+      error: 'Could not de-enrol from lesson'
+    });
+  }
+});
+
+
+// ============================================================
+// SECTION 16 - START SERVER
+// Connect to MongoDB Atlas BEFORE Express starts accepting requests.
 // ============================================================
 async function start() {
-  console.log('Connecting to MongoDB Atlas...');
+  console.log('');
+  console.log('============================================================');
+  console.log('AFTERCLASS BACKEND STARTUP');
+  console.log('============================================================');
+  console.log('[STARTUP] Connecting using native MongoDB Node.js driver...');
+  console.log('[STARTUP] Target database:', process.env.DB_NAME || 'after_school');
 
   await client.connect();
 
@@ -442,23 +1011,31 @@ async function start() {
     process.env.DB_NAME || 'after_school'
   );
 
-  console.log('MongoDB connected:', db.databaseName);
+  console.log('[STARTUP] MongoDB Atlas connected successfully.');
+  console.log('[STARTUP] Active database:', db.databaseName);
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log('Express server running on port', PORT);
-    console.log('Required routes:');
-    console.log('GET  /lessons');
-    console.log('POST /orders');
-    console.log('PUT  /lessons/:id');
-    console.log('GET  /search?q=');
-    console.log('GET  /teachers');
-    console.log('GET  /teachers/:id/lessons');
-    console.log('GET  /enrolment/:lessonid');
-    console.log('GET  /images/:filename');
+    console.log('[STARTUP] Express server running on port', PORT);
+    console.log('');
+    console.log('[STARTUP] ROUTE / POSTMAN MAP');
+    console.log('GET    /lessons                    -> 01 Core / GET All Lessons');
+    console.log('POST   /orders                     -> 01 Core / POST New Order');
+    console.log('PUT    /lessons/:id                -> 01 Core / PUT Lesson Space or Price');
+    console.log('GET    /search?q=                  -> 02 Challenges / Search Lessons');
+    console.log('GET    /teachers                   -> 02 Challenges / GET Teachers');
+    console.log('GET    /teachers/:id/lessons       -> 02 Challenges / GET Teacher Lessons');
+    console.log('GET    /enrolment/:lessonid        -> 02 Challenges / GET Enrolment');
+    console.log('GET    /images/:filename           -> 03 Static Image Middleware');
+    console.log('GET    /my-enrolments?phone=       -> 04 Extras / GET My Enrolments');
+    console.log('DELETE /enrolments/:orderId/:lessonId -> 04 Extras / DELETE One Enrolment');
+    console.log('');
+    console.log('[STARTUP] Postman collection file:');
+    console.log('postman/CST3144_AfterClass.postman_collection.json');
+    console.log('============================================================');
   });
 }
 
 start().catch(error => {
-  console.error('Server failed to start:', error.message);
+  console.error('[STARTUP ERROR]', error.message);
   process.exit(1);
 });
