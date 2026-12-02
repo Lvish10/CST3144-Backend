@@ -1,6 +1,6 @@
 // ============================================================
 // SECTION 1 - IMPORTS AND SETTINGS
-// Search "SECTION" in VS Code to move quickly through this file.
+// I keep the server in sections so I can search SECTION in VS Code and quickly find a route.
 // ============================================================
 require('dotenv').config();
 
@@ -11,33 +11,32 @@ const { MongoClient, ObjectId } = require('mongodb');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Native MongoDB Node.js driver - required by the coursework.
+// This is the native MongoDB driver connection used by the Express server.
 const client = new MongoClient(process.env.MONGODB_URI);
 let db;
 
-// A simple request number makes Render logs easier to follow.
+// Give each request a small ID so I can follow one request from start to finish in Render logs.
 let requestNumber = 0;
 
 
 
 // ============================================================
-// SECTION 2 - SMALL LOGGING HELPERS
-// These helpers only make the console output easier to read.
-// They do NOT replace the required logger middleware.
+// SECTION 2 - LOGGING HELPERS
+// These small functions keep my Render log messages readable and consistent.
 // ============================================================
 
-// Return REQ-0001, REQ-0002, etc.
+// Example IDs: REQ-0001, REQ-0002, etc.
 function nextRequestId() {
   requestNumber += 1;
   return `REQ-${String(requestNumber).padStart(4, '0')}`;
 }
 
-// Print one clearly labelled step for the current request.
+// Use the same request ID and a label such as DATABASE, RESULT or ERROR.
 function logStep(req, label, message) {
   console.log(`[${req.requestId}] [${label}] ${message}`);
 }
 
-// Hide most of a phone number before showing it in public logs.
+// I do not want a full phone number appearing in Render logs, so I mask most of it.
 function maskPhone(phone) {
   const value = String(phone || '');
 
@@ -46,7 +45,7 @@ function maskPhone(phone) {
   return '*'.repeat(value.length - 2) + value.slice(-2);
 }
 
-// Keep route/query logging useful without exposing a full phone number.
+// Do the same for a phone number passed in the URL query string.
 function safeRequestUrl(originalUrl) {
   return String(originalUrl).replace(
     /([?&]phone=)[^&]*/i,
@@ -56,9 +55,9 @@ function safeRequestUrl(originalUrl) {
 
 
 // ============================================================
-// SECTION 3 - JSON AND CORS MIDDLEWARE
-// express.json() reads JSON request bodies sent by Vue/Postman.
-// CORS allows GitHub Pages to call the Render backend.
+// SECTION 3 - JSON AND CORS
+// express.json() lets Express read JSON bodies from Vue/Postman.
+// The CORS headers allow my frontend (which is on another origin) to call this API.
 // ============================================================
 app.use(express.json());
 
@@ -69,7 +68,7 @@ app.use((req, res, next) => {
   res.header('Access-Control-Allow-Headers', 'Content-Type');
   res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
 
-  // Browsers can send OPTIONS before POST/PUT/DELETE.
+  // A browser may check permission with OPTIONS before sending POST, PUT or DELETE.
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
   }
@@ -79,14 +78,9 @@ app.use((req, res, next) => {
 
 
 // ============================================================
-// SECTION 4 - REQUIRED LOGGER MIDDLEWARE
-// Coursework requirement:
-// "logger middleware that outputs all requests to the server console".
-//
-// This runs BEFORE the routes.
-// It appears in:
-// - VS Code terminal when running locally
-// - Render -> Logs when hosted
+// SECTION 4 - REQUEST LOGGER
+// This middleware runs before the routes and logs every request.
+// Locally I see it in the VS Code terminal; when hosted I see the same output in Render Logs.
 // ============================================================
 app.use((req, res, next) => {
   const start = Date.now();
@@ -100,7 +94,7 @@ app.use((req, res, next) => {
   logStep(req, 'HTTP', `URL: ${safeRequestUrl(req.originalUrl)}`);
   logStep(req, 'TIME', new Date().toISOString());
 
-  // When Express finishes the response, show the final result.
+  // 'finish' runs after the response is sent, so I can also log the status and total time.
   res.on('finish', () => {
     logStep(req, 'RESPONSE', `HTTP status: ${res.statusCode}`);
     logStep(req, 'TIME', `Completed in ${Date.now() - start} ms`);
@@ -112,12 +106,9 @@ app.use((req, res, next) => {
 
 
 // ============================================================
-// SECTION 5 - STATIC IMAGE MIDDLEWARE
-// Coursework requirement:
-// return lesson images or an error when the image does not exist.
-//
-// Example Postman/browser request:
-// GET /images/math.svg
+// SECTION 5 - LESSON IMAGES
+// Express serves files from public/images at /images/filename.
+// Example: GET /images/math.svg
 // ============================================================
 app.use(
   '/images',
@@ -130,7 +121,7 @@ app.use(
   express.static(path.join(__dirname, 'public', 'images'))
 );
 
-// Runs only if express.static() could not find the file.
+// If the file was not found by express.static(), this next middleware returns a clear 404.
 app.use('/images', (req, res) => {
   logStep(req, 'RESULT', `Image not found: ${req.path}`);
 
@@ -142,7 +133,7 @@ app.use('/images', (req, res) => {
 
 // ============================================================
 // SECTION 6 - ROOT STATUS
-// Simple endpoint used to confirm that Express is running.
+// A tiny route so I can quickly check that the hosted Express server is running.
 // ============================================================
 app.get('/', (req, res) => {
   logStep(req, 'ROUTE', 'GET /');
@@ -156,19 +147,8 @@ app.get('/', (req, res) => {
 
 // ============================================================
 // SECTION 7 - GET /lessons
-// REQUIRED REST ROUTE.
-//
-// FRONTEND:
-// app.js -> loadLessons()
-//
-// POSTMAN:
-// 01 - Core REST Requirements -> GET All Lessons
-//
-// DATABASE:
-// after_school -> lesson collection
-//
-// MONGODB OPERATION:
-// find({}) -> toArray()
+// Used by loadLessons() in the Vue page and by the Postman GET All Lessons request.
+// It reads every document from the Atlas 'lesson' collection and returns them as JSON.
 // ============================================================
 app.get('/lessons', async (req, res) => {
   try {
@@ -205,19 +185,8 @@ app.get('/lessons', async (req, res) => {
 
 // ============================================================
 // SECTION 8 - POST /orders
-// REQUIRED REST ROUTE.
-//
-// FRONTEND:
-// app.js -> checkout()
-//
-// POSTMAN:
-// 01 - Core REST Requirements -> POST New Order
-//
-// DATABASE:
-// after_school -> order collection
-//
-// MONGODB OPERATION:
-// insertOne(order)
+// checkout() sends the completed order here.
+// This route checks the important fields, then saves one new document in the Atlas 'order' collection.
 // ============================================================
 app.post('/orders', async (req, res) => {
   try {
@@ -236,7 +205,7 @@ app.post('/orders', async (req, res) => {
     logStep(req, 'INPUT', `Lesson IDs: ${JSON.stringify(lessonIDs || [])}`);
     logStep(req, 'INPUT', `Number of spaces: ${numberOfSpaces}`);
 
-    // Validate the minimum order fields required by the coursework.
+    // Do a basic check before saving so an empty/invalid order is not written to Atlas.
     if (
       typeof name !== 'string' ||
       !name.trim() ||
@@ -290,24 +259,9 @@ app.post('/orders', async (req, res) => {
 
 // ============================================================
 // SECTION 9 - PUT /lessons/:id
-// REQUIRED REST ROUTE.
-//
-// FRONTEND:
-// app.js -> checkout() after the order is submitted.
-//
-// POSTMAN:
-// 01 Core -> PUT Lesson Space
-// 01 Core -> PUT Lesson Price
-//
-// DATABASE:
-// after_school -> lesson collection
-//
-// MONGODB OPERATION:
-// findOneAndUpdate({ _id }, { $set: update })
-//
-// IMPORTANT COURSEWORK POINT:
-// This SETS a field to a supplied value.
-// It is NOT limited to increment/decrement.
+// checkout() uses this route to save the new available space.
+// Postman also uses it to prove that another allowed field, such as price, can be set directly.
+// $set is important here because I am saving the value supplied in the request, not only adding/subtracting.
 // ============================================================
 app.put('/lessons/:id', async (req, res) => {
   try {
@@ -380,25 +334,9 @@ app.put('/lessons/:id', async (req, res) => {
 
 
 // ============================================================
-// SECTION 10 - SEARCH CHALLENGE
-// REQUIRED CHALLENGE - 6%.
-//
-// ROUTE:
-// GET /search?q=
-//
-// FRONTEND:
-// app.js -> searchLessons()
-//
-// POSTMAN:
-// 02 - Challenge Tasks -> Search Lessons
-//
-// DATABASE:
-// after_school -> lesson collection
-//
-// SEARCHES:
-// topic, location, price and space.
-//
-// The search happens HERE in MongoDB, not by filtering in Vue.
+// SECTION 10 - SEARCH
+// searchLessons() sends one query string here.
+// I search topic, location, price and space in MongoDB so the search is genuinely backend-based.
 // ============================================================
 app.get('/search', async (req, res) => {
   try {
@@ -424,7 +362,7 @@ app.get('/search', async (req, res) => {
       return res.json(lessons);
     }
 
-    // Escape characters that have a special meaning in regular expressions.
+    // Escape special regex characters so normal user text is treated safely as search text.
     const safeQuery = query.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
 
     logStep(
@@ -493,20 +431,9 @@ app.get('/search', async (req, res) => {
 
 
 // ============================================================
-// SECTION 11 - TEACHERS CHALLENGE
-// REQUIRED CHALLENGE - 8%.
-//
-// ROUTE:
-// GET /teachers
-//
-// FRONTEND:
-// app.js -> loadTeachers()
-//
-// POSTMAN:
-// 02 Challenges -> GET Teachers
-//
-// DATABASE:
-// after_school -> teacher collection
+// SECTION 11 - TEACHERS
+// loadTeachers() uses this route to fill the teacher dropdown.
+// The names and linked lesson IDs come from the Atlas 'teacher' collection.
 // ============================================================
 app.get('/teachers', async (req, res) => {
   try {
@@ -541,22 +468,9 @@ app.get('/teachers', async (req, res) => {
 
 
 // ============================================================
-// SECTION 12 - TEACHER LESSONS
-// Part of the Teachers challenge.
-//
-// ROUTE:
-// GET /teachers/:id/lessons
-//
-// FRONTEND:
-// app.js -> loadTeacherLessons()
-//
-// POSTMAN:
-// 02 Challenges -> GET Teacher Lessons
-//
-// DATABASE FLOW:
-// 1. teacher.findOne({ _id })
-// 2. read teacher.lessonIDs
-// 3. lesson.find({ _id: { $in: lessonIDs } })
+// SECTION 12 - LESSONS FOR ONE TEACHER
+// First I find the selected teacher, then use that teacher's lessonIDs to fetch the matching lesson documents.
+// This shows the relationship between the teacher and lesson collections.
 // ============================================================
 app.get('/teachers/:id/lessons', async (req, res) => {
   try {
@@ -631,23 +545,9 @@ app.get('/teachers/:id/lessons', async (req, res) => {
 
 
 // ============================================================
-// SECTION 13 - ENROLMENT CHALLENGE
-// REQUIRED CHALLENGE - 6%.
-//
-// ROUTE:
-// GET /enrolment/:lessonid
-//
-// POSTMAN:
-// 02 Challenges -> GET Enrolment
-//
-// DATABASE:
-// after_school -> order collection
-//
-// PURPOSE:
-// Return the NUMBER OF SLOTS ALREADY PURCHASED for one lesson.
-//
-// This required challenge works independently of the extra
-// "My Enrolments" feature below.
+// SECTION 13 - ENROLMENT
+// Given one lesson ID, this route looks through saved orders and adds up how many spaces were purchased.
+// This is separate from the My Enrolments extra below.
 // ============================================================
 app.get('/enrolment/:lessonid', async (req, res) => {
   try {
@@ -715,25 +615,10 @@ app.get('/enrolment/:lessonid', async (req, res) => {
 
 
 // ============================================================
-// SECTION 14 - EXTRA: MY ENROLMENTS
-// EXTRA FEATURE - not required for the 6% enrolment challenge.
-//
-// ROUTE:
-// GET /my-enrolments?phone=
-//
-// FRONTEND:
-// "My Enrolments" page -> loadMyEnrolments()
-//
-// POSTMAN:
-// 04 Extras -> GET My Enrolments
-//
-// DATABASE FLOW:
-// 1. order.find({ phone })
-// 2. for each active item, lesson.findOne({ _id })
-// 3. return the real Atlas-backed enrolment list
-//
-// IMPORTANT:
-// No localStorage is used as the persistent source of truth.
+// SECTION 14 - MY ENROLMENTS (EXTRA)
+// The user enters the same phone used at checkout.
+// I find those orders in Atlas, then look up the lesson details so the frontend can show readable enrolment cards.
+// This is database-backed; localStorage is not used as the saved source.
 // ============================================================
 app.get('/my-enrolments', async (req, res) => {
   try {
@@ -774,7 +659,7 @@ app.get('/my-enrolments', async (req, res) => {
       for (const item of items) {
         const quantity = Number(item.quantity) || 0;
 
-        // Quantity 0 means this lesson was fully de-enrolled.
+        // Ignore an item if its saved quantity has reached zero.
         if (quantity <= 0) continue;
 
         logStep(req, 'DATABASE', 'Step 2 - Collection: lesson');
@@ -833,28 +718,9 @@ app.get('/my-enrolments', async (req, res) => {
 
 
 // ============================================================
-// SECTION 15 - EXTRA: DE-ENROL ONE SPACE
-// EXTRA FEATURE - not required for the coursework challenge.
-//
-// ROUTE:
-// DELETE /enrolments/:orderId/:lessonId
-//
-// FRONTEND:
-// My Enrolments -> deEnrol()
-//
-// POSTMAN:
-// 04 Extras -> DELETE One Enrolment
-//
-// DATABASE FLOW:
-// 1. order.findOne({ _id })
-// 2. reduce/remove one quantity in order.items
-// 3. order.updateOne(...)
-// 4. lesson.findOne({ _id })
-// 5. lesson.updateOne({ $set: { space: old + 1 } })
-//
-// RESULT:
-// One purchased slot is removed and one lesson space becomes
-// available again in Atlas.
+// SECTION 15 - DE-ENROL ONE SPACE (EXTRA)
+// I first update the saved order to remove one purchased space.
+// Then I add one space back to the lesson document so another user can book it.
 // ============================================================
 app.delete('/enrolments/:orderId/:lessonId', async (req, res) => {
   try {
@@ -908,7 +774,7 @@ app.delete('/enrolments/:orderId/:lessonId', async (req, res) => {
       });
     }
 
-    // Decrease one purchased slot.
+    // If there was only one, remove that lesson item; otherwise reduce its quantity by one.
     if (oldQuantity === 1) {
       items.splice(itemIndex, 1);
     } else {
@@ -1004,7 +870,7 @@ app.delete('/enrolments/:orderId/:lessonId', async (req, res) => {
 
 // ============================================================
 // SECTION 16 - START SERVER
-// Connect to MongoDB Atlas BEFORE Express starts accepting requests.
+// Connect to Atlas first. Only after the database connection succeeds do I start the Express server.
 // ============================================================
 async function start() {
   console.log('');
