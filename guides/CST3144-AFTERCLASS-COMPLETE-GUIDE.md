@@ -1,5 +1,7 @@
 # CST3144 AfterClass - Complete Technical Guide
 
+> **Last updated:** 2 December 2026
+
 > **Current guide status:** Updated for the latest single-file Vue frontend (`index.html` contains the Vue code), current Express/MongoDB backend, Render Runtime Logs, Postman setup, challenge tasks, enrolment extras, laptop rebuild steps and final submission instructions.
 
 This is my complete technical guide for the CST3144 AfterClass coursework project.
