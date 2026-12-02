@@ -1,961 +1,685 @@
-# CST3144 AfterClass - Complete Technical Guide
+# AfterClass - Complete Technical Guide
 
-> **Last updated:** 2 December 2026
+> CST3144 Full Stack Development - current project guide  
+> Updated to match the **current frontend and backend repositories**, not the older app.js / SSE version.
 
-> **Current guide status:** Updated for the latest single-file Vue frontend (`index.html` contains the Vue code), current Express/MongoDB backend, Render Runtime Logs, Postman setup, challenge tasks, enrolment extras, laptop rebuild steps and final submission instructions.
-
-This is my complete technical guide for the CST3144 AfterClass coursework project.
-
-The aim of this guide is not just to list what is in the project. It is written so I can:
-
-- rebuild the project on another laptop;
-- understand how the frontend, backend and database connect;
-- find parts of the code quickly in VS Code;
-- explain the project during the coursework demonstration;
-- test the API with Postman;
-- understand the Render logs;
-- prepare the final submission ZIP correctly.
+This guide is intentionally detailed. It is meant to help me understand the project, rebuild it on another laptop, find code quickly in VS Code, explain the system during the demonstration, test it with Postman, and prepare the final submission correctly.
 
 ---
 
-# 1. Project Overview
+# Contents
 
-AfterClass is a small full-stack web application for buying after-school lessons and activities.
-
-The project uses:
-
-- Vue 3 for the frontend;
-- native browser `fetch()` for frontend API requests;
-- Node.js for the backend runtime;
-- Express.js for the REST API;
-- the native MongoDB Node.js driver;
-- MongoDB Atlas for persistent data;
-- GitHub Pages for frontend hosting;
-- Render for backend hosting;
-- Postman for API testing.
-
-The main flow is:
-
-```text
-User
-  ↓
-GitHub Pages / local Live Server
-  ↓
-Vue 3
-  ↓
-fetch()
-  ↓
-Express.js
-  ↓
-MongoDB Node.js driver
-  ↓
-MongoDB Atlas
-```
+1. What this guide is based on
+2. Project links and local vs hosted
+3. Complete architecture
+4. Current folders and important files
+5. Reading index.html from top to bottom
+6. Vue 3, reactivity and directives
+7. Every current reactive state variable
+8. Every current computed property
+9. Every current frontend method
+10. Search, debounce and backend search
+11. Cart, availability and checkout
+12. Teachers, enrolment, My Enrolments and de-enrolment
+13. CSS and responsive layout
+14. JavaScript, Promises, async/await and fetch
+15. Node.js, npm and package files
+16. Express, requests, responses and middleware order
+17. Every current API route
+18. CORS and environment variables
+19. MongoDB Atlas and the native driver
+20. The lesson, teacher and order collections
+21. MongoDB operations used in plain English
+22. Seed and export scripts
+23. Render Runtime Logs and request tracing
+24. Postman files, environments and requests
+25. Postman variables and safe testing
+26. Git, GitHub and the two repositories
+27. Daily Git workflow
+28. Render and GitHub Pages deployment
+29. VS Code debugging
+30. Local setup and moving to a laptop
+31. Troubleshooting and error flows
+32. Complete user-flow index
+33. Coursework requirement audit
+34. Code quality and security notes
+35. Final test matrix and evidence checklist
+36. Beginner glossary
+37. Final submission checklist and source snapshot
 
 ---
 
-# 2. Repositories and Live Links
+# 1. What this guide is based on
 
-## Frontend repository
+The original Complete Technical Guide was a large handbook that documented the project in depth. It contained method-by-method explanations, Vue state tables, route flows, Postman, deployment, troubleshooting, audit tables and a final checklist.
 
-https://github.com/Lvish10/CST3144
+The old guide is useful as a **reference for depth and structure**, but parts of it are now outdated because the project changed.
 
-## Frontend GitHub Pages
+## Old items that are no longer current
 
-https://lvish10.github.io/CST3144/
+The current project **does not** use:
 
-## Backend repository
+- a separate `app.js`;
+- frontend/backend `docs/` folders;
+- the old `supporting-files/` workspace;
+- the old multi-root `.code-workspace` helper;
+- custom SSE live logs;
+- `/live-logs`;
+- `/log-stream`;
+- client-event logging.
 
-https://github.com/Lvish10/CST3144-Backend
+The current project uses:
 
-## Render backend
+- a single frontend `index.html` containing HTML + Vue code;
+- `style.css`;
+- Render Runtime Logs only;
+- the required coursework routes;
+- the three challenge tasks;
+- My Enrolments and De-enrol as clearly marked extras.
 
-https://m01016510-after-school.onrender.com
+This guide is therefore the updated replacement for the old technical guide.
 
-## Required Render lessons route
+---
+
+# 2. Project links and local vs hosted
+
+| Part | Local development | Hosted |
+|---|---|---|
+| Frontend | `http://127.0.0.1:5500/` with Live Server | https://lvish10.github.io/CST3144/ |
+| Backend | `http://localhost:3000` | https://m01016510-after-school.onrender.com |
+| Database | MongoDB Atlas `after_school` | Same Atlas database |
+| Frontend repo | local clone of `Lvish10/CST3144` | https://github.com/Lvish10/CST3144 |
+| Backend repo | local clone of `Lvish10/CST3144-Backend` | https://github.com/Lvish10/CST3144-Backend |
+
+Required Render lessons route:
 
 https://m01016510-after-school.onrender.com/lessons
 
-## Postman collection
-
-https://github.com/Lvish10/CST3144-Backend/blob/main/postman/CST3144_AfterClass.postman_collection.json
+Important: running the backend locally does **not** create a separate database. If the local `.env` points to the same Atlas database, local POST/PUT/DELETE operations affect the same cloud data used by the hosted application.
 
 ---
 
-# 3. Current Frontend Structure
+# 3. Complete architecture
 
-The frontend is deliberately simple.
+```text
+User
+ |
+ v
+GitHub Pages or Live Server
+ |
+ v
+index.html
+ |
+ v
+Vue 3
+ |
+ | native fetch()
+ v
+Express REST API
+ |
+ | native MongoDB Node.js driver
+ v
+MongoDB Atlas
+ |
+ +--> lesson
+ +--> teacher
+ `--> order
+```
+
+## What each layer does
+
+| Layer | Purpose |
+|---|---|
+| HTML | Page structure |
+| CSS | Layout and appearance |
+| Vue 3 | Reactive UI, forms, repeated cards, state |
+| fetch() | Sends HTTP requests from browser to API |
+| Node.js | Runs backend JavaScript |
+| Express | Middleware + REST routes |
+| MongoDB driver | JavaScript connection to Atlas |
+| MongoDB Atlas | Persistent lesson/teacher/order data |
+| GitHub Pages | Hosts static frontend |
+| Render | Hosts Node/Express backend |
+| Postman | Tests API routes directly |
+
+---
+
+# 4. Current folders and important files
+
+## Frontend
 
 ```text
 CST3144/
-├── .nojekyll
-├── .vscode/
-│   └── launch.json
-├── guides/
-│   └── CST3144-AFTERCLASS-COMPLETE-GUIDE.md
-├── README.md
-├── index.html
-└── style.css
+|-- .nojekyll
+|-- .vscode/
+|   `-- launch.json
+|-- guides/
+|   `-- CST3144-AFTERCLASS-COMPLETE-GUIDE.md
+|-- README.md
+|-- index.html
+`-- style.css
 ```
 
-There is no separate `app.js` anymore.
-
-All Vue code is now inside `index.html`.
-
-I did this because for this coursework it is easier for me to:
-
-- see the HTML and Vue logic together;
-- search one file in VS Code;
-- follow how an input/button connects to a Vue method;
-- explain the code during the demonstration.
-
----
-
-# 4. Current Backend Structure
+## Backend
 
 ```text
 CST3144-Backend/
-├── .env.example
-├── .gitignore
-├── .vscode/
-│   └── launch.json
-├── README.md
-├── export.js
-├── package.json
-├── package-lock.json
-├── seed.js
-├── server.js
-├── postman/
-│   ├── CST3144_AfterClass.postman_collection.json
-│   ├── CST3144_AfterClass_Local.postman_environment.json
-│   ├── CST3144_AfterClass_Render.postman_environment.json
-│   └── POSTMAN_SETUP.md
-└── public/
-    └── images/
-        ├── art.svg
-        ├── chess.svg
-        ├── coding.svg
-        ├── drama.svg
-        ├── english.svg
-        ├── french.svg
-        ├── math.svg
-        ├── music.svg
-        ├── robotics.svg
-        └── science.svg
+|-- .env.example
+|-- .gitignore
+|-- .vscode/
+|   `-- launch.json
+|-- guides/
+|   `-- CST3144-AFTERCLASS-COMPLETE-GUIDE.md
+|-- README.md
+|-- export.js
+|-- package.json
+|-- package-lock.json
+|-- seed.js
+|-- server.js
+|-- postman/
+|   |-- CST3144_AfterClass.postman_collection.json
+|   |-- CST3144_AfterClass_Local.postman_environment.json
+|   |-- CST3144_AfterClass_Render.postman_environment.json
+|   `-- POSTMAN_SETUP.md
+`-- public/
+    `-- images/
+        |-- art.svg
+        |-- chess.svg
+        |-- coding.svg
+        |-- drama.svg
+        |-- english.svg
+        |-- french.svg
+        |-- math.svg
+        |-- music.svg
+        |-- robotics.svg
+        `-- science.svg
 ```
+
+## File purpose table
+
+| File | Purpose | Used when |
+|---|---|---|
+| `index.html` | HTML template + all Vue application logic | Browser opens frontend |
+| `style.css` | Page styling and responsive layout | Browser renders UI |
+| `server.js` | Express server, middleware and routes | `npm start` / Render |
+| `seed.js` | Rebuilds starting coursework dataset | Only intentional reset |
+| `export.js` | Exports Atlas collections to JSON | Final submission |
+| `package.json` | Scripts, Node version and dependencies | npm |
+| `.env.example` | Safe environment template | Local setup |
+| `public/images/` | Lesson images | Express static middleware |
+| `postman/` | Collection + environments | API testing |
+| `.vscode/launch.json` | Debugging configuration | VS Code Run and Debug |
 
 ---
 
-# 5. How I Find Code Quickly in VS Code
+# 5. Reading index.html from top to bottom
 
-Both the frontend and backend are divided into sections.
+The frontend is now deliberately one main file.
 
-I can press:
+## Head
 
-```text
-Ctrl + F
-```
+The page contains:
 
-and search for:
+- UTF-8 charset;
+- viewport for responsive layout;
+- page title;
+- link to `style.css`;
+- Vue 3 CDN script.
 
-```text
-SECTION
-SEARCH
-CART
-CHECKOUT
-TEACHERS
-ENROLMENT
-MY ENROLMENTS
-DE-ENROL
-LOGGER
-DATABASE
-POSTMAN
-```
-
-This is useful during the demonstration because I do not need to scroll through the whole file.
-
----
-
-# 6. Vue 3 Basics Used in the Frontend
-
-Vue 3 is loaded directly from the CDN:
+Vue is loaded with:
 
 ```html
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 ```
 
-The Vue application is created with:
+There is no bundler and no npm build step for the frontend.
+
+## Main Vue element
+
+```html
+<div id="app" v-cloak>
+```
+
+Vue later mounts to `#app`.
+
+`v-cloak` hides unprocessed template expressions until Vue mounts.
+
+## Main page areas
+
+The HTML is organised into:
+
+1. Header
+2. Main lesson page
+3. Search and sort controls
+4. Lesson cards
+5. Teachers section
+6. Shopping cart / checkout
+7. My Enrolments
+8. Vue application script
+
+The Vue script is now at the bottom of the same `index.html`.
+
+That means the old reference to:
+
+```html
+<script src="app.js"></script>
+```
+
+is obsolete.
+
+---
+
+# 6. Vue 3, reactivity and directives
+
+## Vue.createApp()
+
+Creates the Vue application definition.
 
 ```javascript
 const app = Vue.createApp({
-  ...
+  data() {},
+  computed: {},
+  methods: {},
+  mounted() {}
 });
+```
 
+## app.mount()
+
+```javascript
 app.mount('#app');
 ```
 
+Connects Vue to the real HTML element.
+
 ## data()
 
-`data()` contains the values Vue watches.
+Returns reactive state.
 
-Examples:
-
-- `lessons`
-- `cart`
-- `teachers`
-- `teacherLessons`
-- `searchText`
-- `sortBy`
-- `sortOrder`
-- `customerName`
-- `customerPhone`
-- `showCart`
-- `showEnrolments`
-- loading flags
-- error/success messages
-
-If one of these values changes, Vue can update the page automatically.
+When a watched value changes, Vue updates affected parts of the page.
 
 ## computed
 
-Computed properties calculate values from existing Vue data.
+Used for values derived from other state.
 
-Current examples include:
+Examples:
 
-### sortedLessons
-
-Returns a sorted copy of the lessons array.
-
-### validName
-
-Checks the name using JavaScript regular expressions.
-
-### validPhone
-
-Checks that the phone contains digits only.
-
-### canCheckout
-
-Returns true only when:
-
-- the cart is not empty;
-- the name is valid;
-- the phone is valid.
-
-### cartTotal
-
-Adds together all prices in the cart.
-
-### myEnrolmentCount
-
-Adds together the quantities loaded from My Enrolments.
+- sorted lesson list;
+- validation;
+- cart total.
 
 ## methods
 
-Methods are the actions the application can perform.
-
-Examples:
-
-- `loadLessons()`
-- `searchLessons()`
-- `addToCart()`
-- `removeFromCart()`
-- `loadTeachers()`
-- `loadTeacherLessons()`
-- `loadEnrolment()`
-- `checkout()`
-- `loadMyEnrolments()`
-- `deEnrol()`
+Functions called by buttons, events, lifecycle code or other methods.
 
 ## mounted()
 
-`mounted()` runs when Vue has attached to the page.
+Runs after Vue mounts.
 
-The project uses it to load:
+The app uses it to load lessons and teachers.
 
-- lessons;
-- teachers.
+## Directives used
 
----
-
-# 7. Vue Directives Used
-
-## v-for
-
-Used to display repeated data.
-
-Example:
-
-```html
-v-for="lesson in sortedLessons"
-```
-
-This repeats one lesson card for every lesson.
-
-## v-model
-
-Used for two-way form binding.
-
-Examples:
-
-- search input;
-- sort dropdown;
-- teacher dropdown;
-- checkout name;
-- checkout phone;
-- My Enrolments phone.
-
-## v-if / v-else-if / v-else
-
-Used to switch between:
-
-- lesson page;
-- shopping cart;
-- My Enrolments.
-
-## :disabled
-
-Used to control buttons.
-
-Examples:
-
-- cart button disabled while cart is empty;
-- Add to Cart disabled when lesson space is zero;
-- Checkout disabled until name/phone are valid.
-
-## @click
-
-Runs a Vue method when the user clicks a button.
-
-## @input
-
-Used for the search input.
-
-## @change
-
-Used when selecting a teacher.
-
-## @keyup.enter
-
-Allows Enter to trigger search or enrolment lookup.
+| Directive | Meaning | Example use |
+|---|---|---|
+| `v-for` | repeat template | lesson cards |
+| `v-if` | conditional DOM | page views |
+| `v-else-if` | second conditional branch | cart |
+| `v-else` | final branch | enrolments |
+| `v-model` | two-way input binding | forms/selects |
+| `:src` | dynamic attribute | image URL |
+| `:disabled` | dynamic disabled state | cart/checkout/add |
+| `@click` | click event | buttons |
+| `@input` | input event | real-time search |
+| `@change` | select change | teacher |
+| `@keyup.enter` | Enter key event | search/lookups |
+| `v-cloak` | hide until Vue mounts | app root |
 
 ---
 
-# 8. API Base URL
+# 7. Every current reactive state variable
 
-The frontend automatically chooses between local and hosted backend.
+| Variable | Initial type/value | Purpose |
+|---|---|---|
+| `lessons` | `[]` | Current catalogue/search results |
+| `cart` | `[]` | One entry per selected lesson space |
+| `teachers` | `[]` | Teacher documents |
+| `teacherLessons` | `[]` | Lessons for selected teacher |
+| `enrolment` | `{}` | Purchased-space totals by lesson ID |
+| `myEnrolments` | `[]` | Atlas-backed active enrolments |
+| `enrolmentLookupPhone` | `''` | Phone used for My Enrolments |
+| `searchText` | `''` | Search text |
+| `sortBy` | `'topic'` | Current sort attribute |
+| `sortOrder` | `'asc'` | Sort direction |
+| `selectedTeacherId` | `''` | Selected teacher |
+| `customerName` | `''` | Checkout name |
+| `customerPhone` | `''` | Checkout phone |
+| `showCart` | `false` | Whether cart page is shown |
+| `showEnrolments` | `false` | Whether My Enrolments is shown |
+| `loading` | `false` | Lesson/search request state |
+| `teacherLoading` | `false` | Teacher lesson request state |
+| `submitting` | `false` | Checkout request state |
+| `enrolmentLoading` | `false` | My Enrolments request state |
+| `deEnrolling` | `false` | Delete request state |
+| `errorMessage` | `''` | General error |
+| `teacherError` | `''` | Teacher-specific error |
+| `confirmationMessage` | `''` | Successful checkout message |
+| `enrolmentMessage` | `''` | Enrolment lookup/de-enrol message |
+| `searchTimer` | `null` | Search debounce timer |
+
+Important: old variables such as `lessonCache`, `lessonRequest`, `teacherRequest`, `pendingCheckout` and `enrolmentsLoaded` belonged to the older version and are no longer part of the current simplified frontend.
+
+---
+
+# 8. Every current computed property
+
+## sortedLessons
+
+Inputs:
+
+- `lessons`
+- `sortBy`
+- `sortOrder`
+
+Returns a sorted copy of the current lesson results.
+
+It lowercases strings before comparison so text sorting is consistent.
+
+## validName
+
+Checks:
 
 ```javascript
-const API_BASE_URL =
-  (location.hostname === 'localhost' ||
-   location.hostname === '127.0.0.1')
-    ? 'http://localhost:3000'
-    : 'https://m01016510-after-school.onrender.com';
+/^[A-Za-z ]+$/
 ```
 
-So:
+The value must contain letters/spaces and cannot be empty.
 
-## Local
+## validPhone
 
-```text
-Frontend:
-http://127.0.0.1:5500
+Checks:
 
-Backend:
-http://localhost:3000
+```javascript
+/^\d+$/
 ```
 
-## Hosted
+The value must contain numbers only and cannot be empty.
 
-```text
-Frontend:
-GitHub Pages
+## canCheckout
 
-Backend:
-Render
-```
+True only when:
 
-The same frontend code therefore works locally and online.
+- cart has at least one item;
+- name is valid;
+- phone is valid.
+
+## cartTotal
+
+Uses `reduce()` to add lesson prices.
+
+## myEnrolmentCount
+
+Adds the active quantities returned by My Enrolments.
 
 ---
 
-# 9. Loading Lessons
+# 9. Every current frontend method
 
-When the page starts:
+## imageUrl(filename)
 
-```text
-mounted()
-  ↓
-loadLessons()
-  ↓
-GET /lessons
-  ↓
-Express
-  ↓
-MongoDB lesson collection
-  ↓
-JSON response
-  ↓
-this.lessons
-  ↓
-v-for displays lesson cards
-```
-
-The frontend uses native `fetch()`.
-
----
-
-# 10. Displaying Lessons
-
-Each lesson contains:
-
-- topic/subject;
-- location;
-- price;
-- available space;
-- image.
-
-The lesson cards are generated with `v-for`.
-
-The images are not loaded directly from GitHub Pages.
-
-They are requested from the Express backend:
+Builds:
 
 ```text
-/images/math.svg
-/images/science.svg
-...
+<backend>/images/<filename>
 ```
 
-This also demonstrates the Express static file middleware.
+Used by lesson images.
 
----
+## loadLessons()
 
-# 11. Sorting
+Purpose:
 
-The user can sort by:
-
-- subject/topic;
-- location;
-- price;
-- space.
-
-The user can choose:
-
-- ascending;
-- descending.
-
-The computed property `sortedLessons` sorts a copy of the lesson list so the original array is not directly reordered.
-
----
-
-# 12. Search
-
-The search challenge is implemented in the backend.
-
-The frontend does not simply filter the lessons already loaded in the browser.
+- GET all lessons;
+- store JSON in `lessons`.
 
 Flow:
 
 ```text
-User types
-  ↓
-queueSearch()
-  ↓
-350 ms delay
-  ↓
-searchLessons()
-  ↓
-GET /search?q=<text>
-  ↓
-Express
-  ↓
-MongoDB lesson collection
-  ↓
-search topic/location/price/space
-  ↓
-results returned to Vue
+loadLessons()
+ -> GET /lessons
+ -> Express
+ -> lesson collection
+ -> JSON
+ -> this.lessons
 ```
 
-The short delay only stops the application from sending a request on every single key press.
+## queueSearch()
 
-The actual search still happens in the backend.
+Cancels the previous timer and starts a new 350 ms timer.
 
----
+This is a debounce.
 
-# 13. Cart
+It reduces unnecessary search requests while typing.
 
-The shopping cart is temporary frontend state.
+## searchLessons()
 
-Nothing is saved to MongoDB when the user only clicks Add to Cart.
+If search is empty, calls `loadLessons()`.
 
-## addToCart()
-
-When one lesson is added:
-
-1. one copy is added to the cart;
-2. the displayed available space is reduced by one.
-
-If the same lesson is visible in the normal list and the teacher list, both displayed copies are kept in sync.
-
-## removeFromCart()
-
-When an item is removed:
-
-1. the cart item is removed;
-2. one displayed space is restored.
-
-## Cart button
-
-The cart button is disabled when the cart is empty.
-
-When enabled it switches between:
-
-- lesson page;
-- cart page.
-
----
-
-# 14. Checkout Validation
-
-Checkout is part of the cart page.
-
-The checkout button is always shown.
-
-It is only enabled when:
-
-- there is something in the cart;
-- the name is valid;
-- the phone is valid.
-
-## Name
-
-The name uses a regular expression so it accepts letters/spaces only.
-
-## Phone
-
-The phone uses a regular expression so it accepts digits only.
-
----
-
-# 15. Checkout Flow
-
-Checkout is where temporary frontend data becomes persistent database data.
-
-The flow is:
+Otherwise calls:
 
 ```text
-Cart
-  ↓
-checkout()
-  ↓
-Build quantities
-  ↓
-POST /orders
-  ↓
-MongoDB order collection
-  ↓
-For each lesson:
-PUT /lessons/:id
-  ↓
-MongoDB lesson collection
-  ↓
-reload lessons from Atlas
+GET /search?q=<encoded search text>
 ```
 
-## Step 1 - Build quantities
+The backend performs the search.
 
-If the same lesson is added multiple times, the frontend groups those cart entries into a quantity.
+## clearSearch()
 
-Example:
+- clears search text;
+- clears timer;
+- reloads all lessons.
 
-```text
-Mathematics
-Mathematics
-Science
-```
+## addToCart(lesson)
 
-becomes roughly:
+- refuses when space is 0;
+- copies the lesson into `cart`;
+- reduces the displayed space by one.
 
-```text
-Mathematics = 2
-Science = 1
-```
+## removeFromCart(index)
 
-## Step 2 - POST order
+- finds the removed cart item;
+- restores one displayed space;
+- removes it from the array;
+- closes cart if it becomes empty.
 
-The order contains:
+## changeDisplayedSpace(lessonId, amount)
 
-- name;
-- phone;
-- lesson IDs;
-- total number of spaces;
-- items with lessonId + quantity.
+The same lesson may appear in:
 
-## Step 3 - PUT final spaces
+- main lesson results;
+- teacher lesson results.
 
-After the order is saved, the frontend sends the final available space value to:
+This method keeps both visible copies consistent.
 
-```text
-PUT /lessons/:id
-```
+## toggleCart()
 
-## Step 4 - Reload database state
+Switches cart visibility.
 
-The frontend reloads lessons from the backend so the screen matches Atlas.
+Also closes My Enrolments.
 
----
+## loadTeachers()
 
-# 16. MongoDB Atlas
-
-The application uses:
-
-```text
-Database:
-after_school
-```
-
-Collections:
-
-```text
-lesson
-teacher
-order
-```
-
-The browser never connects directly to MongoDB Atlas.
-
-Only the Express backend connects to Atlas.
-
-Correct flow:
-
-```text
-Vue
-  ↓
-fetch()
-  ↓
-Express
-  ↓
-MongoDB native driver
-  ↓
-Atlas
-```
-
----
-
-# 17. lesson Collection
-
-A lesson contains fields such as:
-
-```text
-_id
-topic
-location
-price
-space
-image
-```
-
-The starting seed data contains 10 lessons.
-
-Each begins with:
-
-```text
-space: 5
-```
-
-After real orders are placed, the space value changes.
-
----
-
-# 18. teacher Collection
-
-A teacher contains:
-
-```text
-_id
-firstName
-lastName
-lessonIDs
-```
-
-`lessonIDs` stores one or more lesson IDs taught by that teacher.
-
----
-
-# 19. order Collection
-
-An order contains:
-
-```text
-_id
-name
-phone
-lessonIDs
-numberOfSpaces
-items
-createdAt
-```
-
-The `items` array stores:
-
-```text
-lessonId
-quantity
-```
-
-This makes it possible to calculate purchased enrolment quantities.
-
----
-
-# 20. Native MongoDB Driver
-
-The backend uses:
-
-```javascript
-const { MongoClient, ObjectId } = require('mongodb');
-```
-
-Important operations used in the project include:
-
-- `find()`
-- `findOne()`
-- `insertOne()`
-- `updateOne()`
-- `findOneAndUpdate()`
-- `toArray()`
-- `$set`
-- `$in`
-- `$expr`
-- `$regexMatch`
-
-No Mongoose is used.
-
----
-
-# 21. Express Middleware
-
-Middleware runs before or between routes.
-
-The important middleware in this project includes:
-
-## express.json()
-
-Reads JSON request bodies.
-
-Without this, `req.body` would not contain the JSON sent by Vue/Postman.
-
-## CORS middleware
-
-Allows the frontend to call the backend from a different origin.
-
-Example:
-
-```text
-GitHub Pages
-        ↓
-Render backend
-```
-
-## Request logger
-
-Logs every incoming request.
-
-## Static image middleware
-
-Serves lesson images from:
-
-```text
-public/images/
-```
-
-If an image is not found, a 404 JSON response is returned.
-
----
-
-# 22. Request Logger
-
-Each request gets a small ID.
-
-Example:
-
-```text
-REQ-0001
-REQ-0002
-REQ-0003
-```
-
-This makes one request easier to follow in Render logs.
-
-A request can show:
-
-```text
-[REQUEST]
-[HTTP]
-[ROUTE]
-[FRONTEND]
-[POSTMAN]
-[INPUT]
-[DATABASE]
-[RESULT]
-[SEND]
-[RESPONSE]
-[TIME]
-```
-
-The purpose is to make it clear:
-
-- what request arrived;
-- what Vue/Postman action caused it;
-- what collection was used;
-- what MongoDB operation happened;
-- what result was returned.
-
-Phone query values are masked in the logs.
-
----
-
-# 23. GET /lessons
-
-Route:
-
-```text
-GET /lessons
-```
-
-Used by:
-
-```text
-Vue loadLessons()
-Postman GET All Lessons
-```
-
-Database:
-
-```text
-after_school
-  ↓
-lesson
-```
-
-MongoDB:
-
-```javascript
-find({}).toArray()
-```
-
-Result:
-
-all lessons returned as JSON.
-
----
-
-# 24. POST /orders
-
-Route:
-
-```text
-POST /orders
-```
-
-Used by:
-
-```text
-Vue checkout()
-Postman POST New Order
-```
-
-The backend validates the main order fields, then uses:
-
-```javascript
-insertOne(order)
-```
-
-on the `order` collection.
-
----
-
-# 25. PUT /lessons/:id
-
-Route:
-
-```text
-PUT /lessons/:id
-```
-
-The backend accepts allowed fields such as:
-
-- topic;
-- location;
-- price;
-- space;
-- image.
-
-It uses:
-
-```javascript
-$set
-```
-
-so the supplied value is saved directly.
-
-This is important because the route is not limited to only incrementing or decrementing space.
-
----
-
-# 26. Search Challenge
-
-Route:
-
-```text
-GET /search?q=
-```
-
-The backend searches:
-
-- topic;
-- location;
-- price;
-- space.
-
-Text fields use regular expressions.
-
-Numeric values are converted to strings for search.
-
-The search therefore works without the user choosing which field to search.
-
----
-
-# 27. Teachers Challenge
-
-Routes:
+Calls:
 
 ```text
 GET /teachers
+```
+
+Stores response in `teachers`.
+
+## loadTeacherLessons()
+
+Calls:
+
+```text
 GET /teachers/:id/lessons
 ```
 
-Flow:
+Stores linked lessons in `teacherLessons`.
+
+## loadEnrolment(lessonId)
+
+Calls:
 
 ```text
-Select teacher
-  ↓
-GET /teachers/:id/lessons
-  ↓
-teacher.findOne()
-  ↓
-read lessonIDs
-  ↓
-convert IDs to ObjectId
-  ↓
-lesson.find({ _id: { $in: ... } })
-  ↓
-return teacher lessons
+GET /enrolment/:lessonid
+```
+
+Stores returned enrolment number in the `enrolment` object.
+
+## checkout()
+
+Main save flow.
+
+1. validates state;
+2. groups cart items into quantities;
+3. builds order object;
+4. POSTs order;
+5. PUTs final lesson spaces;
+6. reloads lessons;
+7. reloads teacher lessons when needed;
+8. loads My Enrolments using checkout phone;
+9. shows enrolment page.
+
+## toggleEnrolments()
+
+Switches My Enrolments page.
+
+## loadMyEnrolments()
+
+Validates the phone as digits.
+
+Calls:
+
+```text
+GET /my-enrolments?phone=<phone>
+```
+
+Stores response in `myEnrolments`.
+
+## deEnrol(item)
+
+Calls:
+
+```text
+DELETE /enrolments/:orderId/:lessonId
+```
+
+Then reloads:
+
+- My Enrolments;
+- lessons;
+- teacher lessons if selected;
+- enrolment total.
+
+---
+
+# 10. Search, debounce and backend search
+
+The coursework requires search to work without the user selecting a field.
+
+The current implementation searches:
+
+- topic;
+- location;
+- price;
+- availability/space.
+
+## Frontend
+
+```text
+input
+ -> queueSearch()
+ -> 350 ms timer
+ -> searchLessons()
+ -> fetch()
+```
+
+## Backend
+
+```text
+GET /search?q=
+ -> lesson collection
+ -> $or
+ -> topic regex
+ -> location regex
+ -> price converted to string
+ -> space converted to string
+```
+
+The search is therefore backend-based rather than simply filtering `this.lessons` in Vue.
+
+---
+
+# 11. Cart, availability and checkout
+
+## Add to Cart
+
+The button:
+
+- remains visible;
+- is disabled when space <= 0.
+
+One click adds one selected space.
+
+## Temporary availability
+
+Before checkout, space changes are only UI state.
+
+If the user removes the cart item, space is restored on screen.
+
+## Persistent availability
+
+The persistent Atlas space changes only during checkout, through:
+
+```text
+PUT /lessons/:id
+```
+
+## Checkout order
+
+```text
+Vue cart
+ -> build quantities
+ -> POST /orders
+ -> save order
+ -> PUT lesson spaces
+ -> reload Atlas data
 ```
 
 ---
 
-# 28. Enrolment Challenge
+# 12. Teachers, enrolment, My Enrolments and de-enrolment
+
+## Teachers challenge
+
+Teacher documents contain:
+
+- firstName;
+- lastName;
+- lessonIDs.
+
+When selected:
+
+```text
+teacher ID
+ -> GET /teachers/:id/lessons
+ -> teacher.findOne()
+ -> lessonIDs
+ -> lesson.find({_id: {$in: ...}})
+```
+
+## Enrolment challenge
 
 Required route:
 
@@ -963,89 +687,366 @@ Required route:
 GET /enrolment/:lessonid
 ```
 
-Purpose:
+It calculates purchased spaces by looking through order documents.
 
-return the number of spaces already purchased for one lesson.
-
-The backend finds orders containing the lesson ID, then adds the saved quantities.
-
-This is the actual enrolment challenge route.
-
----
-
-# 29. Extra - My Enrolments
-
-Route:
+## My Enrolments - extra
 
 ```text
 GET /my-enrolments?phone=
 ```
 
-This is an extra feature.
+Looks up orders by phone, then resolves lesson details.
 
-It does not replace:
-
-```text
-GET /enrolment/:lessonid
-```
-
-Flow:
-
-```text
-Phone
-  ↓
-order.find({ phone })
-  ↓
-read order.items
-  ↓
-find matching lessons
-  ↓
-return readable enrolment details
-```
-
-The saved information comes from Atlas.
-
-The project does not use localStorage as the persistent database.
-
----
-
-# 30. Extra - De-enrol
-
-Route:
+## De-enrol - extra
 
 ```text
 DELETE /enrolments/:orderId/:lessonId
 ```
 
-Flow:
+It:
 
-```text
-Find order
-  ↓
-reduce/remove one purchased quantity
-  ↓
-update order
-  ↓
-find lesson
-  ↓
-restore one lesson space
-```
+1. reduces/removes one ordered quantity;
+2. updates the order;
+3. restores one lesson space.
 
-This keeps the order and lesson availability consistent.
+These extras do not replace the required `/enrolment/:lessonid` challenge route.
 
 ---
 
-# 31. seed.js
+# 13. CSS and responsive layout
 
-`seed.js` is used only when I intentionally want to reset the database.
+The frontend keeps CSS in `style.css`.
 
-It deletes the current:
+Important techniques:
+
+- CSS custom property through `:root`;
+- `box-sizing: border-box`;
+- Flexbox for header/control rows;
+- CSS Grid for lesson cards;
+- responsive `repeat(auto-fit, minmax(...))`;
+- media query for small screens;
+- disabled button styling;
+- success/error colour classes;
+- `[v-cloak]` hiding before Vue mounts.
+
+The CSS is intentionally simple and does not depend on Bootstrap or another CSS framework.
+
+---
+
+# 14. JavaScript, Promises, async/await and fetch
+
+## fetch()
+
+Browser API returning a Promise.
+
+Example pattern:
+
+```javascript
+const response = await fetch(url);
+
+if (!response.ok) {
+  throw new Error('...');
+}
+
+const data = await response.json();
+```
+
+## async
+
+Marks a function that returns a Promise.
+
+## await
+
+Pauses that async function until a Promise settles.
+
+## try / catch / finally
+
+- `try`: request logic;
+- `catch`: handle error;
+- `finally`: reset loading state.
+
+## Important JavaScript methods used
+
+- `sort()`
+- `find()`
+- `reduce()`
+- `forEach()`
+- `map()`
+- `Object.keys()`
+- `Object.entries()`
+- `encodeURIComponent()`
+- `setTimeout()`
+- `clearTimeout()`
+
+---
+
+# 15. Node.js, npm and package files
+
+Backend package:
+
+```text
+cst3144-after-school-api
+```
+
+Scripts:
+
+```json
+"start": "node server.js",
+"seed": "node seed.js",
+"export": "node export.js"
+```
+
+Dependencies:
+
+- `express`
+- `mongodb`
+- `dotenv`
+
+Node engine:
+
+```text
+>=20
+```
+
+## package.json
+
+Human-readable project configuration.
+
+## package-lock.json
+
+Records the exact dependency tree used by npm.
+
+## node_modules
+
+Generated by:
+
+```bash
+npm install
+```
+
+It must not be included in the final coursework ZIP.
+
+---
+
+# 16. Express, requests, responses and middleware order
+
+Current high-level order:
+
+```text
+dotenv
+ -> imports
+ -> app + MongoClient
+ -> logging helpers
+ -> express.json()
+ -> CORS
+ -> request logger
+ -> static /images
+ -> missing-image handler
+ -> routes
+ -> start()
+```
+
+## req
+
+Incoming request.
+
+Examples:
+
+- `req.params.id`
+- `req.query.q`
+- `req.body`
+- `req.method`
+- `req.originalUrl`
+
+## res
+
+Outgoing response.
+
+Examples:
+
+- `res.json()`
+- `res.status(...).json()`
+- `res.sendStatus()`
+
+## next()
+
+Passes control to the next middleware/route.
+
+---
+
+# 17. Every current API route
+
+| Method | Route | Main purpose | Atlas collection |
+|---|---|---|---|
+| GET | `/` | API status | none |
+| GET | `/lessons` | all lessons | lesson |
+| POST | `/orders` | save order | order |
+| PUT | `/lessons/:id` | set lesson attributes | lesson |
+| GET | `/search?q=` | backend search | lesson |
+| GET | `/teachers` | all teachers | teacher |
+| GET | `/teachers/:id/lessons` | lessons taught by teacher | teacher + lesson |
+| GET | `/enrolment/:lessonid` | purchased slots | order |
+| GET | `/my-enrolments?phone=` | active user enrolments | order + lesson |
+| DELETE | `/enrolments/:orderId/:lessonId` | remove one slot + restore space | order + lesson |
+| GET | `/images/:filename` | static lesson image | filesystem |
+
+## GET /lessons
+
+MongoDB:
+
+```javascript
+db.collection('lesson').find({}).toArray()
+```
+
+## POST /orders
+
+MongoDB:
+
+```javascript
+db.collection('order').insertOne(order)
+```
+
+## PUT /lessons/:id
+
+Uses:
+
+```javascript
+$set
+```
+
+This matters because the route can set an allowed attribute to an arbitrary supplied value, not only increment/decrement.
+
+---
+
+# 18. CORS and environment variables
+
+## express.json()
+
+Allows JSON request bodies.
+
+## CORS
+
+The frontend and backend use different origins.
+
+The backend sets:
+
+- Access-Control-Allow-Origin
+- Access-Control-Allow-Headers
+- Access-Control-Allow-Methods
+
+It also handles OPTIONS preflight requests.
+
+## Environment values
+
+Local `.env` should contain values such as:
+
+```text
+PORT=3000
+MONGODB_URI=<real Atlas URI>
+DB_NAME=after_school
+FRONTEND_ORIGIN=http://127.0.0.1:5500
+```
+
+Never commit the real `.env`.
+
+---
+
+# 19. MongoDB Atlas and the native driver
+
+Backend import:
+
+```javascript
+const { MongoClient, ObjectId } = require('mongodb');
+```
+
+Connection:
+
+```javascript
+const client = new MongoClient(process.env.MONGODB_URI);
+```
+
+The app waits for Atlas connection before listening for HTTP traffic.
+
+The coursework requires the native driver, so Mongoose is not used.
+
+---
+
+# 20. The lesson, teacher and order collections
+
+## lesson
+
+Minimum/current fields:
+
+- `_id`
+- `topic`
+- `location`
+- `price`
+- `space`
+- `image`
+
+## teacher
+
+Fields:
+
+- `_id`
+- `firstName`
+- `lastName`
+- `lessonIDs`
+
+## order
+
+Fields:
+
+- `_id`
+- `name`
+- `phone`
+- `lessonIDs`
+- `numberOfSpaces`
+- `items`
+- `createdAt`
+
+Each `items` element stores:
+
+- `lessonId`
+- `quantity`
+
+---
+
+# 21. MongoDB operations used in plain English
+
+| Operation | Meaning in this project |
+|---|---|
+| `find({})` | get many documents |
+| `findOne({...})` | get one document |
+| `insertOne(order)` | save one order |
+| `updateOne(...)` | change one saved document |
+| `findOneAndUpdate(...)` | update and return lesson |
+| `toArray()` | convert Mongo cursor into JS array |
+| `$set` | set fields to supplied values |
+| `$in` | match any ID in a list |
+| `$or` | match any search condition |
+| `$regex` | case-insensitive text matching |
+| `$expr` | use expressions in query |
+| `$toString` | convert numbers for search |
+| `$regexMatch` | search converted numeric values |
+
+---
+
+# 22. Seed and export scripts
+
+## seed.js
+
+Purpose:
+
+reset to a known starting dataset.
+
+It deletes current:
 
 - lesson;
-- order;
-- teacher
+- teacher;
+- order
 
-data and recreates:
+and recreates:
 
 - 10 lessons;
 - 5 spaces per lesson;
@@ -1058,32 +1059,13 @@ Command:
 npm run seed
 ```
 
-## Warning
+WARNING: destructive.
 
-This is destructive.
+## Fixed IDs
 
-Do not run it casually because it removes existing orders.
+Fixed lesson/teacher IDs make Postman variables predictable after a reset.
 
----
-
-# 32. Why Fixed IDs Are Used in seed.js
-
-The lesson and teacher IDs are deliberately fixed.
-
-This makes Postman testing easier because variables such as:
-
-```text
-lessonId
-teacherId
-```
-
-continue to work after reseeding.
-
----
-
-# 33. export.js
-
-`export.js` creates JSON copies of the Atlas collections.
+## export.js
 
 Command:
 
@@ -1091,213 +1073,255 @@ Command:
 npm run export
 ```
 
-It exports:
+Exports:
 
-```text
-lesson.json
-order.json
-teacher.json
-```
+- `lesson.json`
+- `order.json`
+- `teacher.json`
 
-These are useful for the final coursework submission.
-
-The export should be run near final submission so the files match the final database state.
+The export should be created near final submission so it reflects the intended final Atlas state.
 
 ---
 
-# 34. Postman
+# 23. Render Runtime Logs and request tracing
 
-The backend repository contains a Postman collection and two environments.
+The old project had an SSE/client-event live logging system.
+
+That has been removed.
+
+The current project uses **Render Runtime Logs only**, which is also the evidence the coursework demonstration asks for.
+
+## Request logger
+
+Every request gets a small ID:
+
+```text
+REQ-0001
+REQ-0002
+...
+```
+
+The logger can show labels such as:
+
+- REQUEST
+- HTTP
+- ROUTE
+- FRONTEND
+- POSTMAN
+- INPUT
+- DATABASE
+- RESULT
+- SEND
+- RESPONSE
+- TIME
+- ERROR
+
+## Example flow
+
+```text
+[REQ-0004] [HTTP] Method: GET
+[REQ-0004] [HTTP] URL: /search?q=math
+[REQ-0004] [ROUTE] GET /search?q=
+[REQ-0004] [FRONTEND] Called by Vue searchLessons().
+[REQ-0004] [POSTMAN] 02 Challenges -> Search Lessons
+[REQ-0004] [DATABASE] Collection: lesson
+[REQ-0004] [RESULT] Search returned 1 lesson(s).
+[REQ-0004] [RESPONSE] HTTP status: 200
+```
+
+Phone values are masked in logs.
+
+---
+
+# 24. Postman files, environments and requests
+
+Backend `postman/` contains:
+
+- collection;
+- Local environment;
+- Render environment;
+- setup instructions.
 
 ## Local environment
 
-Uses:
-
 ```text
-http://localhost:3000
+baseUrl = http://localhost:3000
 ```
 
 ## Render environment
 
-Uses:
-
 ```text
-https://m01016510-after-school.onrender.com
+baseUrl = https://m01016510-after-school.onrender.com
 ```
 
----
+## Request groups
 
-# 35. Postman Request Groups
-
-## 01 - Core REST Requirements
+### 01 - Core REST Requirements
 
 - GET All Lessons
 - POST New Order
 - PUT Lesson Space
 - PUT Lesson Price
 
-## 02 - Challenge Tasks
+### 02 - Challenge Tasks
 
 - Search Lessons
 - GET Teachers
 - GET Teacher Lessons
 - GET Enrolment
 
-## 03 - Static Image Middleware
+### 03 - Static Image Middleware
 
 - GET Valid Image
 - GET Missing Image
 
-## 04 - Extra Enrolment Features
+### 04 - Extra Enrolment Features
 
 - GET My Enrolments
 - DELETE One Enrolment
 
 ---
 
-# 36. Postman Variables
+# 25. Postman variables and safe testing
 
-Important variables include:
+Variables:
 
-```text
-baseUrl
-lessonId
-teacherId
-phone
-orderId
-```
+- `baseUrl`
+- `lessonId`
+- `teacherId`
+- `phone`
+- `orderId`
 
-The POST New Order request automatically saves the returned `orderId` into the selected Postman environment.
+The POST New Order request stores the returned `orderId` into the selected environment.
 
-This makes the extra DELETE request easier to test.
+Important: POST, PUT and DELETE can change the real Atlas database.
+
+Use them deliberately.
 
 ---
 
-# 37. Render Hosting
+# 26. Git, GitHub and the two repositories
 
-The backend is hosted by Render.
+There are two repositories because the coursework requires separate Vue and Express repositories.
 
-Current service:
+Frontend:
+
+https://github.com/Lvish10/CST3144
+
+Backend:
+
+https://github.com/Lvish10/CST3144-Backend
+
+Each repository has far more than the required minimum of 10 commits.
+
+Do not create a parent Git repository around both clones.
+
+---
+
+# 27. Daily Git workflow
+
+Typical safe workflow:
+
+```bash
+git status
+git pull
+git add .
+git commit -m "Explain the change"
+git push
+```
+
+Useful:
+
+```bash
+git log --oneline --decorate -10
+```
+
+Avoid casual use of:
+
+- `git reset --hard`;
+- `git clean -fd`;
+- force pushes.
+
+---
+
+# 28. Render and GitHub Pages deployment
+
+## GitHub Pages
+
+Hosts the static frontend.
+
+It serves:
+
+- `index.html`;
+- `style.css`;
+- Vue CDN request.
+
+## Render
+
+Backend service:
 
 ```text
 M01016510-after-school
 ```
 
-Render configuration:
+Current deployment pattern:
 
 ```text
-Repository:
-Lvish10/CST3144-Backend
-
-Branch:
-main
-
-Auto Deploy:
-yes
-
-Runtime:
-Node.js
-
-Build:
-npm install
-
-Start:
-npm start
+GitHub backend main
+ -> Render Auto Deploy
+ -> npm install
+ -> npm start
+ -> node server.js
 ```
 
-`npm start` runs:
+This is why the backend continues running when the laptop is off.
+
+Free Render services can sleep after inactivity, so the first request can take longer.
+
+---
+
+# 29. VS Code debugging
+
+Both repos include `.vscode/launch.json`.
+
+## Backend breakpoint example
+
+Place a breakpoint inside:
+
+```javascript
+app.get('/lessons', ...)
+```
+
+Then request:
 
 ```text
-node server.js
+http://localhost:3000/lessons
 ```
 
----
+VS Code can pause execution and let me inspect:
 
-# 38. Why the Backend Keeps Running When My Laptop Is Off
+- `req`;
+- `res`;
+- variables;
+- MongoDB results.
 
-The hosted backend is not running from my laptop.
+## Frontend
 
-The process is:
-
-```text
-GitHub backend repository
-  ↓
-Render clones the code
-  ↓
-npm install
-  ↓
-npm start
-  ↓
-node server.js
-  ↓
-Express runs on Render's server
-```
-
-My laptop is only needed for development/local testing.
-
-The hosted API can therefore continue working when my laptop is off.
+Use browser debugging with the local Live Server or hosted page.
 
 ---
 
-# 39. Render Auto Deploy
-
-Auto Deploy is enabled.
-
-When a new commit is pushed to the backend `main` branch:
-
-```text
-GitHub commit
-  ↓
-Render detects it
-  ↓
-new deployment
-  ↓
-npm install
-  ↓
-npm start
-  ↓
-new server version becomes live
-```
-
----
-
-# 40. Render Free Plan Behaviour
-
-The service uses the free Render plan.
-
-A free service can sometimes sleep after inactivity.
-
-This means the first request after a quiet period may take longer while the service wakes up.
-
-That does not mean the backend must be manually started again.
-
----
-
-# 41. GitHub Pages
-
-The frontend is hosted on GitHub Pages.
-
-GitHub Pages serves static frontend files:
-
-- index.html;
-- style.css;
-- Vue CDN request.
-
-The browser then calls the Render backend.
-
----
-
-# 42. Rebuilding the Project on Another Laptop
+# 30. Local setup and moving to a laptop
 
 Install:
 
 1. Visual Studio Code
 2. Git
 3. Node.js 20+
-4. Live Server VS Code extension
+4. Live Server extension
 5. Postman
 
-Create a working folder:
+Create workspace:
 
 ```bash
 mkdir CST3144-Workspace
@@ -1316,186 +1340,201 @@ Clone backend:
 git clone https://github.com/Lvish10/CST3144-Backend.git backend
 ```
 
----
-
-# 43. Backend Local Setup
-
-Move into the backend:
+Backend:
 
 ```bash
 cd backend
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
-This recreates `node_modules`.
+Create `.env`.
 
-Do not copy `node_modules` between computers.
-
----
-
-# 44. Local .env
-
-Create:
-
-```text
-backend/.env
-```
-
-based on:
-
-```text
-.env.example
-```
-
-Example:
-
-```text
-PORT=3000
-MONGODB_URI=<real Atlas connection string>
-DB_NAME=after_school
-FRONTEND_ORIGIN=http://127.0.0.1:5500
-```
-
-Do not commit the real `.env`.
-
----
-
-# 45. Starting the Backend Locally
-
-Run:
+Start:
 
 ```bash
 npm start
 ```
 
-Expected local API:
+Frontend:
 
-```text
-http://localhost:3000
-```
+open `frontend/index.html` with Live Server.
+
+The page automatically chooses localhost because the hostname is `localhost` or `127.0.0.1`.
+
+---
+
+# 31. Troubleshooting and error flows
+
+## Frontend: Failed to fetch
+
+Check:
+
+- local backend running;
+- Render reachable;
+- correct API base URL;
+- CORS;
+- browser console.
+
+## Backend will not start
+
+Check:
+
+- `.env`;
+- Atlas URI;
+- `npm install`;
+- Node version;
+- port 3000.
+
+## MongoDB error
+
+Check:
+
+- URI;
+- Atlas network access;
+- credentials;
+- database name.
+
+## Image 404
 
 Test:
 
 ```text
-http://localhost:3000/lessons
+/images/math.svg
+/images/missing.svg
 ```
+
+## GitHub Pages old content
+
+Check:
+
+- latest commit;
+- Pages deployment;
+- hard refresh.
+
+## Render first request slow
+
+Likely free-instance wake-up.
 
 ---
 
-# 46. Starting the Frontend Locally
+# 32. Complete user-flow index
 
-Open:
-
-```text
-frontend/index.html
-```
-
-with Live Server.
-
-Typical address:
-
-```text
-http://127.0.0.1:5500/
-```
-
-Because the hostname is local, the frontend automatically uses:
-
-```text
-http://localhost:3000
-```
-
-as its backend.
-
----
-
-# 47. VS Code Debugging
-
-The frontend and backend repositories contain `.vscode/launch.json`.
-
-## Backend
-
-The backend debugger can run:
-
-```text
-server.js
-```
-
-with the local `.env`.
-
-A breakpoint can be placed inside:
-
-```javascript
-app.get('/lessons', ...)
-```
-
-Then requesting `/lessons` will pause execution there.
-
-## Frontend
-
-The browser debugger can open either:
-
-- local Live Server;
-- GitHub Pages.
-
----
-
-# 48. How I Would Explain One Feature During the Demo
-
-A good explanation pattern is:
-
-1. show the frontend button/input;
-2. show the Vue method;
-3. show the `fetch()` call;
-4. show the Express route;
-5. explain the MongoDB collection/operation;
-6. show the Render log;
-7. show the Postman request if relevant;
-8. show the returned result.
-
-Example for lessons:
+## Initial page load
 
 ```text
 index.html
-  ↓
-mounted()
-  ↓
-loadLessons()
-  ↓
-fetch('/lessons')
-  ↓
-Express GET /lessons
-  ↓
-lesson.find({})
-  ↓
-JSON returned
-  ↓
-Vue v-for
+ -> Vue mount
+ -> mounted()
+ -> loadLessons()
+ -> loadTeachers()
+```
+
+## Search
+
+```text
+input
+ -> queueSearch()
+ -> searchLessons()
+ -> GET /search
+ -> MongoDB
+ -> lesson results
+```
+
+## Add to Cart
+
+```text
+button
+ -> addToCart()
+ -> cart push
+ -> displayed space -1
+```
+
+## Checkout
+
+```text
+valid cart
+ -> checkout()
+ -> POST /orders
+ -> PUT /lessons/:id
+ -> reload
+ -> My Enrolments
+```
+
+## Teacher
+
+```text
+select teacher
+ -> loadTeacherLessons()
+ -> GET /teachers/:id/lessons
+```
+
+## Enrolment challenge
+
+```text
+View Enrolment
+ -> GET /enrolment/:lessonid
+ -> sum purchased slots
+```
+
+## My Enrolments
+
+```text
+phone
+ -> GET /my-enrolments
+ -> order lookup
+ -> lesson lookup
+```
+
+## De-enrol
+
+```text
+button
+ -> DELETE /enrolments/:orderId/:lessonId
+ -> update order
+ -> restore lesson space
+ -> reload
 ```
 
 ---
 
-# 49. Assignment Requirement Mapping
+# 33. Coursework requirement audit
 
-## Frontend lesson display
+The official coursework has:
 
-Implemented:
+- Core Functionality: 60%
+- Challenge Tasks: 20%
+- Demonstration: 20%
 
-- at least 10 lessons in the starting dataset;
+## Core functionality
+
+| Criterion | Marks | Current project |
+|---|---:|---|
+| Display list of lessons | 7% | Implemented |
+| Sort | 8% | Implemented |
+| Add to Cart | 5% | Implemented |
+| Shopping Cart | 5% | Implemented |
+| Checkout | 6% | Implemented |
+| MongoDB collections | 8% | Implemented |
+| Middleware | 8% | Implemented |
+| REST API | 7% | Implemented |
+| Frontend fetch functions | 6% | Implemented |
+
+### Display List
+
+Current implementation provides:
+
+- at least 10 seeded lessons;
+- 5 starting spaces each;
 - topic;
 - location;
 - price;
-- space;
+- spaces;
 - image;
 - Vue `v-for`.
 
-## Sorting
+### Sort
 
-Implemented:
+Supports:
 
 - subject/topic;
 - location;
@@ -1504,449 +1543,294 @@ Implemented:
 - ascending;
 - descending.
 
-## Add to Cart
+### Add to Cart
 
-Implemented:
+- button always visible;
+- disabled at zero;
+- one click = one cart space;
+- displayed space reduces.
 
-- button visible;
-- disabled at zero spaces;
-- one click adds one item;
-- displayed availability decreases by one.
-
-## Shopping Cart
-
-Implemented:
+### Shopping Cart
 
 - cart disabled while empty;
-- separate cart view;
-- all selected lessons shown;
-- removing an item restores one displayed space.
+- separate cart page;
+- shows all items;
+- remove restores one displayed space.
 
-## Checkout
+### Checkout
 
-Implemented:
+- in cart page;
+- button visible;
+- enabled only after valid name + phone;
+- JavaScript regex validation;
+- confirmation shown.
 
-- checkout is in cart view;
-- name validation;
-- phone validation;
-- button disabled until valid;
-- order confirmation shown.
+### MongoDB
 
-## MongoDB
+- `lesson`;
+- `order`;
+- extra `teacher`.
 
-Implemented:
-
-- lesson collection;
-- order collection;
-- teacher collection.
-
-## Middleware
-
-Implemented:
+### Middleware
 
 - request logger;
-- static lesson image middleware;
-- missing image error.
+- static image middleware;
+- image-not-found error.
 
-## REST
+### REST API
 
-Implemented:
+- GET `/lessons`;
+- POST order;
+- PUT lesson using `$set`.
 
-- GET /lessons;
-- POST /orders;
-- PUT /lessons/:id.
+### Fetch
 
-## Fetch
+- GET lessons;
+- POST order;
+- PUT lesson.
 
-Implemented using native browser `fetch()`.
+## Challenge tasks - 20%
 
-No Axios is used.
+| Challenge | Marks | Current project |
+|---|---:|---|
+| Search | 6% | Backend REST search |
+| Teachers | 8% | Teacher data + linked lessons |
+| Enrolment | 6% | GET /enrolment/:lessonid |
 
-## Search challenge
+## Demonstration - 20%
 
-Backend search implemented.
+Prepare to show:
 
-## Teachers challenge
-
-Teacher data and teacher-to-lesson lookup implemented.
-
-## Enrolment challenge
-
-GET /enrolment/:lessonid implemented.
-
----
-
-# 50. Extras Versus Required Features
-
-Required enrolment challenge:
-
-```text
-GET /enrolment/:lessonid
-```
-
-Extras:
-
-```text
-GET /my-enrolments?phone=
-DELETE /enrolments/:orderId/:lessonId
-```
-
-The extras improve the application but are kept clearly separate from the required challenge.
+- frontend functionality: 5%;
+- Render logger output: 3%;
+- Postman GET/POST/PUT: 5%;
+- answer 5-10 code questions: 7%;
+- explain completed challenges.
 
 ---
 
-# 51. What to Have Open During the Demonstration
+# 34. Code quality and security notes
 
-Recommended:
+## Good current choices
+
+- no database credentials in frontend;
+- `.env` ignored;
+- phone masked in logs;
+- native MongoDB driver;
+- native fetch;
+- clear comments and searchable sections;
+- allowed-field list for PUT;
+- basic server validation;
+- regex escaping in search;
+- ObjectId conversion handled in server.
+
+## Important limitation
+
+My Enrolments uses a phone number as a lookup key.
+
+That is acceptable as a coursework extra, but it is **not authentication** and would not be enough for a real production booking system.
+
+## Another limitation
+
+Checkout POST and lesson PUTs are separate requests.
+
+A production system would normally use stronger transactional/concurrency controls.
+
+For this module the implementation is intentionally simple and explainable.
+
+---
+
+# 35. Final test matrix and evidence checklist
+
+Before submission/demo, manually verify:
+
+| Test | Expected |
+|---|---|
+| GitHub Pages opens | lesson UI loads |
+| 10 lessons visible in clean seed | yes |
+| sort all four fields | works |
+| asc/desc | works |
+| Add to Cart | space reduces |
+| space 0 | button disabled |
+| cart toggle | works |
+| remove | restores display |
+| invalid name | checkout disabled |
+| invalid phone | checkout disabled |
+| valid checkout | order saved + confirmation |
+| GET /lessons Postman | 200 JSON |
+| POST order Postman | 201 |
+| PUT lesson Postman | updated field |
+| search | backend results |
+| teachers | linked lessons |
+| enrolment | number returned |
+| valid image | 200 |
+| missing image | 404 |
+| My Enrolments | Atlas data shown |
+| de-enrol | order decreases + space restored |
+| Render Logs | logger output visible |
+| Atlas | lesson/order/teacher collections visible |
+
+Do not claim a test has passed simply because code exists. Run the final manual demonstration before submission.
+
+---
+
+# 36. Beginner glossary
+
+| Term | Simple meaning |
+|---|---|
+| Frontend | code running in browser |
+| Backend | server-side code |
+| API | interface the frontend calls |
+| REST | HTTP route style using methods/URLs |
+| GET | retrieve |
+| POST | create/save |
+| PUT | update/set |
+| DELETE | remove |
+| JSON | structured text data |
+| Vue | reactive frontend framework |
+| v-for | repeat template |
+| v-model | bind input to state |
+| computed | value derived from state |
+| mounted | Vue lifecycle hook after mount |
+| Promise | future async result |
+| async/await | readable Promise syntax |
+| fetch | browser HTTP API |
+| Express | Node web framework |
+| middleware | request-processing function |
+| MongoDB | document database |
+| Atlas | hosted MongoDB |
+| collection | group of Mongo documents |
+| document | one MongoDB record |
+| ObjectId | MongoDB ID type |
+| CORS | cross-origin browser access rules |
+| Render | backend host |
+| GitHub Pages | static frontend host |
+| Postman | API testing app |
+
+---
+
+# 37. Final submission checklist and source snapshot
+
+## Submission Instructions
+
+The CW submission consists of **a single ZIP file**.
+
+The ZIP must be **no more than 10 MB**.
+
+It must contain:
+
+- code in **2 folders**:
+  - Vue.js App;
+  - Express.js App;
+- **do not include `node_modules`**;
+- a README containing:
+  - Vue GitHub Repository;
+  - Vue GitHub Pages;
+  - Express GitHub Repository;
+  - Render route that returns all lessons;
+- **all MongoDB Atlas collections**, including `lesson` and `order`;
+- exported Postman requests;
+- a document declaring AI use according to the module handbook.
+
+The upload text area must include the **same information requested for the README**.
+
+## Required links
+
+- Vue repo: https://github.com/Lvish10/CST3144
+- Vue Pages: https://lvish10.github.io/CST3144/
+- Express repo: https://github.com/Lvish10/CST3144-Backend
+- Render lessons: https://m01016510-after-school.onrender.com/lessons
+
+## Recommended final package
+
+```text
+CST3144-Submission/
+|-- Vue-App/
+|   |-- index.html
+|   |-- style.css
+|   |-- README.md
+|   `-- .nojekyll
+|-- Express-App/
+|   |-- server.js
+|   |-- seed.js
+|   |-- export.js
+|   |-- package.json
+|   |-- package-lock.json
+|   |-- public/
+|   `-- postman/
+|-- Database-Exports/
+|   |-- lesson.json
+|   |-- order.json
+|   `-- teacher.json
+|-- README.md
+`-- AI-USE-DECLARATION.md
+```
+
+Do not include:
+
+- `node_modules/`;
+- `.env`;
+- `.git/`;
+- passwords;
+- tokens.
+
+## Final demo preparation
+
+Have open before the demonstration:
 
 1. GitHub Pages frontend
 2. Render Logs
 3. MongoDB Atlas
-4. frontend repository in VS Code
-5. backend repository in VS Code
+4. frontend code in VS Code
+5. backend code in VS Code
 6. Postman
-7. frontend GitHub repository
-8. backend GitHub repository
 
----
+## Final understanding checklist
 
-# 52. Useful Demo Searches in VS Code
+I should be able to explain:
 
-Frontend:
-
-```text
-SECTION
-SEARCH
-CART
-CHECKOUT
-TEACHERS
-ENROLMENT
-MY ENROLMENTS
-DE-ENROL
-```
-
-Backend:
-
-```text
-SECTION
-REQUEST LOGGER
-GET /lessons
-POST /orders
-PUT /lessons/:id
-SEARCH
-TEACHERS
-ENROLMENT
-MY ENROLMENTS
-DE-ENROL
-START SERVER
-```
-
----
-
-# 53. Things I Should Be Able to Explain
-
-## Vue
-
-- What Vue is
-- What `Vue.createApp()` does
-- What `data()` does
-- What a computed property is
-- What methods are
-- What `mounted()` does
-- What `v-for` does
-- What `v-model` does
-- What `:disabled` means
-- What `@click` means
-
-## JavaScript
-
-- arrays;
-- objects;
-- `map()`;
-- `find()`;
-- `reduce()`;
-- regular expressions;
-- async/await;
-- Promises;
-- try/catch/finally.
-
-## REST
-
-- GET;
-- POST;
-- PUT;
-- DELETE;
-- JSON;
-- request;
-- response;
-- HTTP status codes.
-
-## Express
-
-- routes;
+- how Vue mounts;
+- data/computed/methods/mounted;
+- v-for and v-model;
+- how lessons load;
+- how sorting works;
+- why search is backend-based;
+- how the cart works;
+- checkout POST + PUT;
 - middleware;
-- `req`;
-- `res`;
-- `next()`;
-- `express.json()`;
-- `express.static()`.
-
-## MongoDB
-
-- database;
-- collection;
-- document;
+- logger;
+- static images;
+- MongoDB collections;
 - ObjectId;
-- MongoClient;
-- find;
-- findOne;
-- insertOne;
-- updateOne;
-- findOneAndUpdate;
-- $set;
-- $in.
-
-## Hosting
-
+- teacher relationship;
+- enrolment calculation;
+- My Enrolments;
+- de-enrol;
+- Postman;
 - GitHub Pages;
 - Render;
-- MongoDB Atlas;
-- why the backend works when the laptop is off;
-- why Render can automatically redeploy after a GitHub commit.
+- why hosted backend works with laptop off;
+- how to rebuild everything locally;
+- what must go in the final ZIP.
 
 ---
 
-# 54. Common Demo Questions
+# Current-source note
 
-## Why do you use fetch?
+This Markdown replaces the old guide's outdated assumptions.
 
-Because the coursework frontend communicates with the Express REST API using the browser's native Promise-based `fetch()` function.
+Current frontend source of truth:
 
-## Why not Axios?
+- `index.html`
+- `style.css`
 
-Because native `fetch()` is used and additional HTTP libraries are not needed.
+Current backend source of truth:
 
-## Why not Mongoose?
+- `server.js`
+- `seed.js`
+- `export.js`
+- `package.json`
+- `postman/`
+- `public/images/`
 
-The backend connects with the native MongoDB Node.js driver.
-
-## What does v-for do?
-
-It repeats the lesson/teacher template for each item in an array.
-
-## What does mounted() do?
-
-It runs after Vue has been attached to the page. I use it to load the initial lessons and teachers.
-
-## What is middleware?
-
-Code that runs during the request/response process before the final response is sent.
-
-## Why do you use express.json()?
-
-It parses incoming JSON request bodies so I can access them through `req.body`.
-
-## What is ObjectId?
-
-MongoDB's common identifier type for documents.
-
-## Why use $set in the PUT route?
-
-Because I need to set an allowed lesson field to the value supplied in the request.
-
-## Where is the search performed?
-
-In the backend against MongoDB, not by only filtering the frontend array.
-
-## How is enrolment calculated?
-
-The backend finds orders that contain the lesson and adds the saved purchased quantities.
-
----
-
-# 55. Troubleshooting
-
-## Frontend says Failed to fetch
-
-Check:
-
-- Render is reachable;
-- local backend is running if testing locally;
-- CORS origin;
-- browser console.
-
-## Local backend will not start
-
-Check:
-
-- `.env`;
-- MongoDB URI;
-- `npm install`;
-- port 3000.
-
-## GitHub Pages seems old
-
-Check:
-
-- latest frontend commit is pushed;
-- hard refresh the page;
-- Pages deployment finished.
-
-## Images do not load
-
-Test:
-
-```text
-/images/math.svg
-```
-
-and:
-
-```text
-/images/missing.svg
-```
-
-## Postman IDs stop working after reset
-
-Use the IDs from the seeded dataset and make sure the correct environment is selected.
-
----
-
-# 56. Final Database Export
-
-Near submission:
-
-```bash
-npm run export
-```
-
-Check that the export contains:
-
-```text
-lesson.json
-order.json
-teacher.json
-```
-
-These should represent the database state intended for submission.
-
----
-
-# 57. Submission Instructions
-
-The coursework submission consists of **a single ZIP file**.
-
-The ZIP file must be **no more than 10 MB in size**, and it must contain the following elements:
-
-- The code in **2 folders**, respectively for:
-  - the **Vue.js App**;
-  - the **Express.js App**.
-    - **Do not include the `node_modules` folder**, otherwise the ZIP will be too large.
-
-- A **README file** containing these links:
-  - **[Vue.js App]** the link to the GitHub repository;
-  - **[Vue.js App]** the link to GitHub Pages where the app can run directly;
-  - **[Express.js App]** the link to the GitHub repository;
-  - **[Express.js App]** the link to the Render route that returns all lessons.
-
-- **All MongoDB Atlas collections**, including at least the **`lesson`** and **`order`** collections, exported from MongoDB Atlas.
-  - MongoDB Compass export guidance:
-    https://docs.mongodb.com/compass/current/import-export#export-data-froma-collection
-
-- The **Postman requests** created for the coursework.
-  - Postman export guidance:
-    https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data
-
-- A document declaring the use of AI, following the **"Record and Acknowledgement of GenAI Use"** table in the module handbook.
-
-## Text area when uploading the submission
-
-The text area used when uploading the coursework should include the **same information requested for the README file**.
-
-## Practical submission structure
-
-A clean final package can look like:
-
-```text
-CST3144-Submission/
-├── Vue-App/
-│   ├── index.html
-│   ├── style.css
-│   ├── README.md
-│   └── .nojekyll
-├── Express-App/
-│   ├── server.js
-│   ├── seed.js
-│   ├── export.js
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── public/
-│   └── postman/
-├── Database-Exports/
-│   ├── lesson.json
-│   ├── order.json
-│   └── teacher.json
-├── README.md
-└── AI-USE-DECLARATION.md
-```
-
-Do **not** include:
-
-```text
-node_modules/
-.env
-.git/
-passwords
-tokens
-```
-
-Before creating the final ZIP, make sure the Atlas exports and Postman collection represent the final version of the project.
-
----
-
-# 58. README and Submission Text Links
-
-The README and the coursework upload text area should contain the same four required links:
-
-- **[Vue.js App] GitHub repository:** https://github.com/Lvish10/CST3144
-- **[Vue.js App] GitHub Pages:** https://lvish10.github.io/CST3144/
-- **[Express.js App] GitHub repository:** https://github.com/Lvish10/CST3144-Backend
-- **[Express.js App] Render lessons route:** https://m01016510-after-school.onrender.com/lessons
-
----
-
-# 59. AI Use
-
-Any AI use must be declared according to the module handbook/coursework instructions.
-
-The final declaration should accurately describe how AI was actually used.
-
-Do not rely on AI during the demonstration.
-
-The important part is being able to explain and edit the code yourself.
-
----
-
-# 60. Final Understanding Checklist
-
-Before the demonstration I should personally be able to explain:
-
-- how the page starts;
-- how lessons are loaded;
-- how sorting works;
-- how backend search works;
-- how Add to Cart changes Vue state;
-- how checkout saves an order;
-- how lesson spaces are updated;
-- what middleware does;
-- where Render logs come from;
-- how teachers link to lessons;
-- how enrolment is calculated;
-- how My Enrolments works;
-- how de-enrol changes both order and lesson data;
-- how Postman tests the API;
-- how Atlas stores the data;
-- why the hosted backend keeps running without my laptop;
-- how to rebuild the project locally from GitHub.
-
-If I can explain those points comfortably, I understand the main technical flow of the project.
+When the code changes again, this guide should be updated from the repositories rather than from the older PDF.
