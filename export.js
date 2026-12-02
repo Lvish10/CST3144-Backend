@@ -1,28 +1,71 @@
+// ============================================================
+// DATABASE EXPORT
+// Exports the Atlas collections required for coursework submission.
+// ============================================================
 require('dotenv').config();
+
 const fs = require('fs');
 const path = require('path');
-const { MongoClient, BSON } = require('mongodb');
+const {
+  MongoClient,
+  BSON
+} = require('mongodb');
 
-const client = new MongoClient(process.env.MONGODB_URI);
+const client = new MongoClient(
+  process.env.MONGODB_URI
+);
 
 async function exportCollections() {
   await client.connect();
-  const db = client.db(process.env.DB_NAME || 'after_school');
-  const outputDir = path.resolve(__dirname, process.env.EXPORT_DIR || 'database-exports');
 
-  fs.mkdirSync(outputDir, { recursive: true });
+  const db = client.db(
+    process.env.DB_NAME || 'after_school'
+  );
 
-  for (const collectionName of ['lesson', 'order', 'teacher']) {
-    const rows = await db.collection(collectionName).find({}).toArray();
-    const file = path.join(outputDir, `${collectionName}.json`);
-    fs.writeFileSync(file, BSON.EJSON.stringify(rows, null, 2, { relaxed: false }));
-    console.log(`Exported ${rows.length} document(s) -> ${file}`);
+  const outputDir = path.join(
+    __dirname,
+    'database-exports'
+  );
+
+  fs.mkdirSync(outputDir, {
+    recursive: true
+  });
+
+  // Export every collection used by the coursework.
+  for (const collectionName of [
+    'lesson',
+    'order',
+    'teacher'
+  ]) {
+    const documents = await db
+      .collection(collectionName)
+      .find({})
+      .toArray();
+
+    const filename = path.join(
+      outputDir,
+      `${collectionName}.json`
+    );
+
+    fs.writeFileSync(
+      filename,
+      BSON.EJSON.stringify(
+        documents,
+        null,
+        2,
+        { relaxed: false }
+      )
+    );
+
+    console.log(
+      `Exported ${collectionName} -> ${filename}`
+    );
   }
 
   await client.close();
 }
 
-exportCollections().catch(err => {
-  console.error(err);
+exportCollections().catch(error => {
+  console.error(error);
   process.exit(1);
 });
