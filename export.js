@@ -1,6 +1,6 @@
 // ============================================================
 // DATABASE EXPORT
-// Exports the Atlas collections required for coursework submission.
+// This script makes JSON copies of my Atlas collections for the final coursework submission.
 // ============================================================
 require('dotenv').config();
 
@@ -31,7 +31,7 @@ async function exportCollections() {
     recursive: true
   });
 
-  // Export every collection used by the coursework.
+  // Export each collection separately so the submission contains the actual database data.
   for (const collectionName of [
     'lesson',
     'order',
