@@ -9,6 +9,14 @@ This is the Node.js + Express backend for my CST3144 AfterClass coursework.
 - Frontend: https://lvish10.github.io/CST3144/
 - Postman collection: https://github.com/Lvish10/CST3144-Backend/blob/main/postman/CST3144_AfterClass.postman_collection.json
 
+## Complete technical guide
+
+The full project guide is kept in the frontend repository:
+
+https://github.com/Lvish10/CST3144/blob/main/COMPLETE-TECHNICAL-GUIDE.md
+
+It covers both repositories, MongoDB Atlas, Render, Postman, local setup, challenge tasks, demo explanation and final submission.
+
 ## What is in this repo
 - `server.js` - Express middleware and API routes
 - `seed.js` - recreates the starting Atlas data
