@@ -46,6 +46,14 @@ function maskPhone(phone) {
   return '*'.repeat(value.length - 2) + value.slice(-2);
 }
 
+// Keep route/query logging useful without exposing a full phone number.
+function safeRequestUrl(originalUrl) {
+  return String(originalUrl).replace(
+    /([?&]phone=)[^&]*/i,
+    '$1********'
+  );
+}
+
 
 // ============================================================
 // SECTION 3 - JSON AND CORS MIDDLEWARE
@@ -89,7 +97,7 @@ app.use((req, res, next) => {
   console.log('============================================================');
   logStep(req, 'REQUEST', 'A request entered the Express server.');
   logStep(req, 'HTTP', `Method: ${req.method}`);
-  logStep(req, 'HTTP', `URL: ${req.originalUrl}`);
+  logStep(req, 'HTTP', `URL: ${safeRequestUrl(req.originalUrl)}`);
   logStep(req, 'TIME', new Date().toISOString());
 
   // When Express finishes the response, show the final result.
