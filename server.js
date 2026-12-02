@@ -18,6 +18,14 @@ let db;
 // A simple request number makes Render logs easier to follow.
 let requestNumber = 0;
 
+// EXTRA LIVE VIEW:
+// Render's own Logs page can buffer output for a few seconds.
+// These arrays let us stream the SAME log messages instantly
+// to a browser using Server-Sent Events (SSE).
+const liveLogs = [];
+const liveClients = [];
+const MAX_LIVE_LOGS = 200;
+
 
 // ============================================================
 // SECTION 2 - SMALL LOGGING HELPERS
@@ -32,8 +40,33 @@ function nextRequestId() {
 }
 
 // Print one clearly labelled step for the current request.
+function publishLiveLog(message) {
+  const entry = {
+    time: new Date().toISOString(),
+    message
+  };
+
+  liveLogs.push(entry);
+
+  if (liveLogs.length > MAX_LIVE_LOGS) {
+    liveLogs.shift();
+  }
+
+  const payload = `data: ${JSON.stringify(entry)}\n\n`;
+
+  for (const client of liveClients) {
+    client.write(payload);
+  }
+}
+
 function logStep(req, label, message) {
-  console.log(`[${req.requestId}] [${label}] ${message}`);
+  const line = `[${req.requestId}] [${label}] ${message}`;
+
+  // Required coursework console output.
+  console.log(line);
+
+  // Extra instant browser stream.
+  publishLiveLog(line);
 }
 
 // Hide most of a phone number before showing it in public logs.
@@ -127,6 +160,87 @@ app.use('/images', (req, res) => {
 
   res.status(404).json({
     error: 'Lesson image not found'
+  });
+});
+
+
+// ============================================================
+// EXTRA LIVE LOG PAGE
+// GET /live-logs
+//
+// Render Runtime Logs remain the official coursework evidence.
+// This page is only an extra instant view with no platform delay.
+// ============================================================
+app.get('/live-logs', (req, res) => {
+  res.type('html').send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AfterClass Live Backend Logs</title>
+  <style>
+    body { font-family: Consolas, monospace; margin: 0; background: #0f172a; color: #e2e8f0; }
+    header { padding: 16px 20px; background: #111827; position: sticky; top: 0; }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    p { margin: 0; color: #94a3b8; }
+    #logs { padding: 16px 20px; white-space: pre-wrap; line-height: 1.5; }
+    .line { margin-bottom: 4px; }
+    .database { color: #67e8f9; }
+    .postman { color: #fbbf24; }
+    .error { color: #fca5a5; }
+    .result { color: #86efac; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AfterClass - Live Backend Activity</h1>
+    <p>Instant SSE stream. Render Runtime Logs are still the official server logs.</p>
+  </header>
+  <div id="logs"></div>
+
+  <script>
+    const logs = document.getElementById('logs');
+    const stream = new EventSource('/log-stream');
+
+    stream.onmessage = event => {
+      const entry = JSON.parse(event.data);
+      const div = document.createElement('div');
+      div.className = 'line';
+
+      if (entry.message.includes('[DATABASE]')) div.classList.add('database');
+      if (entry.message.includes('[POSTMAN]')) div.classList.add('postman');
+      if (entry.message.includes('[ERROR]')) div.classList.add('error');
+      if (entry.message.includes('[RESULT]')) div.classList.add('result');
+
+      div.textContent = entry.time + '  ' + entry.message;
+      logs.appendChild(div);
+      window.scrollTo(0, document.body.scrollHeight);
+    };
+  </script>
+</body>
+</html>`);
+});
+
+// SSE endpoint used by /live-logs.
+app.get('/log-stream', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders();
+
+  // Send recent logs immediately when the page opens.
+  for (const entry of liveLogs) {
+    res.write(`data: ${JSON.stringify(entry)}\n\n`);
+  }
+
+  liveClients.push(res);
+
+  req.on('close', () => {
+    const index = liveClients.indexOf(res);
+
+    if (index !== -1) {
+      liveClients.splice(index, 1);
+    }
   });
 });
 
@@ -1027,6 +1141,8 @@ async function start() {
     console.log('GET    /enrolment/:lessonid        -> 02 Challenges / GET Enrolment');
     console.log('GET    /images/:filename           -> 03 Static Image Middleware');
     console.log('GET    /my-enrolments?phone=       -> 04 Extras / GET My Enrolments');
+    console.log('GET    /live-logs                   -> EXTRA instant SSE log viewer');
+    console.log('GET    /log-stream                  -> EXTRA SSE stream');
     console.log('DELETE /enrolments/:orderId/:lessonId -> 04 Extras / DELETE One Enrolment');
     console.log('');
     console.log('[STARTUP] Postman collection file:');
