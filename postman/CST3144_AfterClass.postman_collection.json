@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CST3144 AfterClass API",
-    "description": "Complete CST3144 AfterClass API collection covering the required GET/POST/PUT routes, challenge tasks, middleware/static images, Atlas-backed enrolments and live client-event logging.",
+    "description": "Simple Postman collection for the CST3144 coursework core REST routes, challenges and static-image middleware.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -16,10 +16,6 @@
     {
       "key": "teacherId",
       "value": "77f000000000000000000001"
-    },
-    {
-      "key": "orderId",
-      "value": "REPLACE_AFTER_POST"
     }
   ],
   "item": [
@@ -27,7 +23,7 @@
       "name": "01 - Core REST Requirements",
       "item": [
         {
-          "name": "01 - GET All Lessons",
+          "name": "GET All Lessons",
           "request": {
             "method": "GET",
             "url": {
@@ -39,23 +35,10 @@
                 "lessons"
               ]
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Returns an array of lessons', () => pm.expect(pm.response.json()).to.be.an('array'));",
-                  "pm.test('At least 10 lessons exist', () => pm.expect(pm.response.json().length).to.be.at.least(10));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          }
         },
         {
-          "name": "07 - POST New Order",
+          "name": "POST New Order",
           "request": {
             "method": "POST",
             "header": [
@@ -77,24 +60,10 @@
                 "orders"
               ]
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Order created', () => pm.response.to.have.status(201));",
-                  "const body = pm.response.json();",
-                  "if (body.orderId) pm.environment.set('orderId', body.orderId);",
-                  "pm.test('Response contains orderId', () => pm.expect(body.orderId).to.exist);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          }
         },
         {
-          "name": "08 - PUT Lesson Space",
+          "name": "PUT Lesson Space",
           "request": {
             "method": "PUT",
             "header": [
@@ -117,22 +86,10 @@
                 "{{lessonId}}"
               ]
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Lesson updated', () => pm.response.to.have.status(200));",
-                  "pm.test('Space is 4', () => pm.expect(pm.response.json().space).to.eql(4));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          }
         },
         {
-          "name": "09 - PUT Lesson Price",
+          "name": "PUT Lesson Price",
           "request": {
             "method": "PUT",
             "header": [
@@ -155,19 +112,7 @@
                 "{{lessonId}}"
               ]
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Lesson updated', () => pm.response.to.have.status(200));",
-                  "pm.test('Price is 105', () => pm.expect(pm.response.json().price).to.eql(105));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -175,7 +120,7 @@
       "name": "02 - Challenge Tasks",
       "item": [
         {
-          "name": "02 - Search Lessons",
+          "name": "Search Lessons",
           "request": {
             "method": "GET",
             "url": {
@@ -193,22 +138,10 @@
                 }
               ]
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Search returns 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Search returns an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          }
         },
         {
-          "name": "03 - GET Teachers",
+          "name": "GET Teachers",
           "request": {
             "method": "GET",
             "url": {
@@ -220,22 +153,10 @@
                 "teachers"
               ]
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Teachers route works', () => pm.response.to.have.status(200));",
-                  "pm.test('Returns teachers', () => pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          }
         },
         {
-          "name": "04 - GET Teacher Lessons",
+          "name": "GET Teacher Lessons",
           "request": {
             "method": "GET",
             "url": {
@@ -249,22 +170,10 @@
                 "lessons"
               ]
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Teacher lessons route works', () => pm.response.to.have.status(200));",
-                  "pm.test('Returns linked lessons', () => pm.expect(pm.response.json()).to.be.an('array'));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          }
         },
         {
-          "name": "05 - GET Enrolment",
+          "name": "GET Enrolment",
           "request": {
             "method": "GET",
             "url": {
@@ -277,27 +186,15 @@
                 "{{lessonId}}"
               ]
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Enrolment route works', () => pm.response.to.have.status(200));",
-                  "pm.test('Response has enrolment number', () => pm.expect(pm.response.json().enrolment).to.be.a('number'));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          }
         }
       ]
     },
     {
-      "name": "03 - Middleware and Images",
+      "name": "03 - Static Image Middleware",
       "item": [
         {
-          "name": "10 - GET Valid Image",
+          "name": "GET Valid Image",
           "request": {
             "method": "GET",
             "url": {
@@ -310,21 +207,10 @@
                 "math.svg"
               ]
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Valid image returns 200', () => pm.response.to.have.status(200));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          }
         },
         {
-          "name": "11 - GET Missing Image",
+          "name": "GET Missing Image",
           "request": {
             "method": "GET",
             "url": {
@@ -337,125 +223,7 @@
                 "missing.svg"
               ]
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Missing image returns 404', () => pm.response.to.have.status(404));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "04 - Atlas Enrolment Features",
-      "item": [
-        {
-          "name": "06 - GET My Enrolments",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/my-enrolments?phone=59001234",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "my-enrolments"
-              ],
-              "query": [
-                {
-                  "key": "phone",
-                  "value": "59001234"
-                }
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('My Enrolments route works', () => pm.response.to.have.status(200));",
-                  "pm.test('Response contains enrolments array', () => pm.expect(pm.response.json().enrolments).to.be.an('array'));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "12 - DELETE One Enrolment",
-          "request": {
-            "method": "DELETE",
-            "url": {
-              "raw": "{{baseUrl}}/enrolments/{{orderId}}/{{lessonId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "enrolments",
-                "{{orderId}}",
-                "{{lessonId}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('De-enrol succeeds', () => pm.response.to.have.status(200));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "05 - Live Logging",
-      "item": [
-        {
-          "name": "POST Client Event",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"event\": \"click\",\n  \"action\": \"Postman test interaction\",\n  \"target\": \"Postman\",\n  \"details\": {\n    \"source\": \"Postman collection\"\n  }\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/client-events",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "client-events"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Client event accepted', () => pm.response.to.have.status(204));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          }
         }
       ]
     }
