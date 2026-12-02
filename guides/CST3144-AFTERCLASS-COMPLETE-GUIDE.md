@@ -59,13 +59,13 @@ The old guide is useful as a **reference for depth and structure**, but parts of
 
 The current project **does not** use:
 
-- a separate `app.js`;
-- frontend/backend `docs/` folders;
-- the old `supporting-files/` workspace;
-- the old multi-root `.code-workspace` helper;
-- custom SSE live logs;
-- `/live-logs`;
-- `/log-stream`;
+- a separate frontend JavaScript file;
+- older documentation folders;
+- the older shared workspace/support folder;
+- the older multi-root workspace helper;
+- custom browser-streamed backend logs;
+- a custom live-log page;
+- a custom log-stream endpoint;
 - client-event logging.
 
 The current project uses:
@@ -1085,7 +1085,7 @@ The export should be created near final submission so it reflects the intended f
 
 # 23. Render Runtime Logs and request tracing
 
-The old project had an SSE/client-event live logging system.
+An older version had additional browser-streamed/client-event logging.
 
 That has been removed.
 
@@ -1817,7 +1817,7 @@ I should be able to explain:
 
 # Current-source note
 
-This Markdown replaces the old guide's outdated assumptions.
+This Markdown replaces the outdated assumptions from the older technical guide.
 
 Current frontend source of truth:
 
