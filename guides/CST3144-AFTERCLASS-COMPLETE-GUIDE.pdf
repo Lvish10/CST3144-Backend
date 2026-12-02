@@ -1,0 +1,2460 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 31 /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R 22 0 R 24 0 R 26 0 R 28 0 R 30 0 R 32 0 R 34 0 R 36 0 R 38 0 R 40 0 R 42 0 R 44 0 R 46 0 R 48 0 R 50 0 R 52 0 R 54 0 R 56 0 R 58 0 R 60 0 R 62 0 R 64 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 2070 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(CST3144 AfterClass - Complete Technical Guide) Tj
+T* () Tj
+T* (> **Last updated:** 2 December 2026) Tj
+T* () Tj
+T* (> **Current guide status:** Updated for the latest single-file Vue frontend \(index.html) Tj
+T* (contains the Vue code\), current Express/MongoDB backend, Render Runtime Logs, Postman setup,) Tj
+T* (challenge tasks, enrolment extras, laptop rebuild steps and final submission instructions.) Tj
+T* () Tj
+T* (This is my complete technical guide for the CST3144 AfterClass coursework project.) Tj
+T* () Tj
+T* (The aim of this guide is not just to list what is in the project. It is written so I can:) Tj
+T* () Tj
+T* (- rebuild the project on another laptop;) Tj
+T* (- understand how the frontend, backend and database connect;) Tj
+T* (- find parts of the code quickly in VS Code;) Tj
+T* (- explain the project during the coursework demonstration;) Tj
+T* (- test the API with Postman;) Tj
+T* (- understand the Render logs;) Tj
+T* (- prepare the final submission ZIP correctly.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (1. Project Overview) Tj
+T* () Tj
+T* (AfterClass is a small full-stack web application for buying after-school lessons and) Tj
+T* (activities.) Tj
+T* () Tj
+T* (The project uses:) Tj
+T* () Tj
+T* (- Vue 3 for the frontend;) Tj
+T* (- native browser fetch\(\) for frontend API requests;) Tj
+T* (- Node.js for the backend runtime;) Tj
+T* (- Express.js for the REST API;) Tj
+T* (- the native MongoDB Node.js driver;) Tj
+T* (- MongoDB Atlas for persistent data;) Tj
+T* (- GitHub Pages for frontend hosting;) Tj
+T* (- Render for backend hosting;) Tj
+T* (- Postman for API testing.) Tj
+T* () Tj
+T* (The main flow is:) Tj
+T* () Tj
+T* (text) Tj
+T* (User) Tj
+T* () Tj
+T* (GitHub Pages / local Live Server) Tj
+T* () Tj
+T* (Vue 3) Tj
+T* () Tj
+T* (fetch\(\)) Tj
+T* () Tj
+T* (Express.js) Tj
+T* () Tj
+T* (MongoDB Node.js driver) Tj
+T* () Tj
+T* (MongoDB Atlas) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (2. Repositories and Live Links) Tj
+T* () Tj
+T* (Frontend repository) Tj
+T* () Tj
+T* (https://github.com/Lvish10/CST3144) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 1602 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (Frontend GitHub Pages) Tj
+T* () Tj
+T* (https://lvish10.github.io/CST3144/) Tj
+T* () Tj
+T* (Backend repository) Tj
+T* () Tj
+T* (https://github.com/Lvish10/CST3144-Backend) Tj
+T* () Tj
+T* (Render backend) Tj
+T* () Tj
+T* (https://m01016510-after-school.onrender.com) Tj
+T* () Tj
+T* (Required Render lessons route) Tj
+T* () Tj
+T* (https://m01016510-after-school.onrender.com/lessons) Tj
+T* () Tj
+T* (Postman collection) Tj
+T* () Tj
+T* (https://github.com/Lvish10/CST3144-Backend/blob/main/postman/CST3144_AfterClass.postman_coll) Tj
+T* (ection.json) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (3. Current Frontend Structure) Tj
+T* () Tj
+T* (The frontend is deliberately simple.) Tj
+T* () Tj
+T* (text) Tj
+T* (CST3144/) Tj
+T* ( .nojekyll) Tj
+T* ( .vscode/) Tj
+T* (    launch.json) Tj
+T* ( guides/) Tj
+T* (    CST3144-AFTERCLASS-COMPLETE-GUIDE.md) Tj
+T* ( README.md) Tj
+T* ( index.html) Tj
+T* ( style.css) Tj
+T* () Tj
+T* () Tj
+T* (There is no separate app.js anymore.) Tj
+T* () Tj
+T* (All Vue code is now inside index.html.) Tj
+T* () Tj
+T* (I did this because for this coursework it is easier for me to:) Tj
+T* () Tj
+T* (- see the HTML and Vue logic together;) Tj
+T* (- search one file in VS Code;) Tj
+T* (- follow how an input/button connects to a Vue method;) Tj
+T* (- explain the code during the demonstration.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (4. Current Backend Structure) Tj
+T* () Tj
+T* (text) Tj
+T* (CST3144-Backend/) Tj
+T* ( .env.example) Tj
+T* ( .gitignore) Tj
+T* ( .vscode/) Tj
+T* (    launch.json) Tj
+T* ( README.md) Tj
+T* ( export.js) Tj
+T* ( package.json) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 1527 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+( package-lock.json) Tj
+T* ( seed.js) Tj
+T* ( server.js) Tj
+T* ( postman/) Tj
+T* (    CST3144_AfterClass.postman_collection.json) Tj
+T* (    CST3144_AfterClass_Local.postman_environment.json) Tj
+T* (    CST3144_AfterClass_Render.postman_environment.json) Tj
+T* (    POSTMAN_SETUP.md) Tj
+T* ( public/) Tj
+T* (     images/) Tj
+T* (         art.svg) Tj
+T* (         chess.svg) Tj
+T* (         coding.svg) Tj
+T* (         drama.svg) Tj
+T* (         english.svg) Tj
+T* (         french.svg) Tj
+T* (         math.svg) Tj
+T* (         music.svg) Tj
+T* (         robotics.svg) Tj
+T* (         science.svg) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (5. How I Find Code Quickly in VS Code) Tj
+T* () Tj
+T* (Both the frontend and backend are divided into sections.) Tj
+T* () Tj
+T* (I can press:) Tj
+T* () Tj
+T* (text) Tj
+T* (Ctrl + F) Tj
+T* () Tj
+T* () Tj
+T* (and search for:) Tj
+T* () Tj
+T* (text) Tj
+T* (SECTION) Tj
+T* (SEARCH) Tj
+T* (CART) Tj
+T* (CHECKOUT) Tj
+T* (TEACHERS) Tj
+T* (ENROLMENT) Tj
+T* (MY ENROLMENTS) Tj
+T* (DE-ENROL) Tj
+T* (LOGGER) Tj
+T* (DATABASE) Tj
+T* (POSTMAN) Tj
+T* () Tj
+T* () Tj
+T* (This is useful during the demonstration because I do not need to scroll through the whole) Tj
+T* (file.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (6. Vue 3 Basics Used in the Frontend) Tj
+T* () Tj
+T* (Vue 3 is loaded directly from the CDN:) Tj
+T* () Tj
+T* (html) Tj
+T* (<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>) Tj
+T* () Tj
+T* () Tj
+T* (The Vue application is created with:) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 1444 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (javascript) Tj
+T* (const app = Vue.createApp\({) Tj
+T* (  ...) Tj
+T* (}\);) Tj
+T* () Tj
+T* (app.mount\('#app'\);) Tj
+T* () Tj
+T* () Tj
+T* (data\(\)) Tj
+T* () Tj
+T* (data\(\) contains the values Vue watches.) Tj
+T* () Tj
+T* (Examples:) Tj
+T* () Tj
+T* (- lessons) Tj
+T* (- cart) Tj
+T* (- teachers) Tj
+T* (- teacherLessons) Tj
+T* (- searchText) Tj
+T* (- sortBy) Tj
+T* (- sortOrder) Tj
+T* (- customerName) Tj
+T* (- customerPhone) Tj
+T* (- showCart) Tj
+T* (- showEnrolments) Tj
+T* (- loading flags) Tj
+T* (- error/success messages) Tj
+T* () Tj
+T* (If one of these values changes, Vue can update the page automatically.) Tj
+T* () Tj
+T* (computed) Tj
+T* () Tj
+T* (Computed properties calculate values from existing Vue data.) Tj
+T* () Tj
+T* (Current examples include:) Tj
+T* () Tj
+T* (sortedLessons) Tj
+T* () Tj
+T* (Returns a sorted copy of the lessons array.) Tj
+T* () Tj
+T* (validName) Tj
+T* () Tj
+T* (Checks the name using JavaScript regular expressions.) Tj
+T* () Tj
+T* (validPhone) Tj
+T* () Tj
+T* (Checks that the phone contains digits only.) Tj
+T* () Tj
+T* (canCheckout) Tj
+T* () Tj
+T* (Returns true only when:) Tj
+T* () Tj
+T* (- the cart is not empty;) Tj
+T* (- the name is valid;) Tj
+T* (- the phone is valid.) Tj
+T* () Tj
+T* (cartTotal) Tj
+T* () Tj
+T* (Adds together all prices in the cart.) Tj
+T* () Tj
+T* (myEnrolmentCount) Tj
+T* () Tj
+T* (Adds together the quantities loaded from My Enrolments.) Tj
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 1357 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (methods) Tj
+T* () Tj
+T* (Methods are the actions the application can perform.) Tj
+T* () Tj
+T* (Examples:) Tj
+T* () Tj
+T* (- loadLessons\(\)) Tj
+T* (- searchLessons\(\)) Tj
+T* (- addToCart\(\)) Tj
+T* (- removeFromCart\(\)) Tj
+T* (- loadTeachers\(\)) Tj
+T* (- loadTeacherLessons\(\)) Tj
+T* (- loadEnrolment\(\)) Tj
+T* (- checkout\(\)) Tj
+T* (- loadMyEnrolments\(\)) Tj
+T* (- deEnrol\(\)) Tj
+T* () Tj
+T* (mounted\(\)) Tj
+T* () Tj
+T* (mounted\(\) runs when Vue has attached to the page.) Tj
+T* () Tj
+T* (The project uses it to load:) Tj
+T* () Tj
+T* (- lessons;) Tj
+T* (- teachers.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (7. Vue Directives Used) Tj
+T* () Tj
+T* (v-for) Tj
+T* () Tj
+T* (Used to display repeated data.) Tj
+T* () Tj
+T* (Example:) Tj
+T* () Tj
+T* (html) Tj
+T* (v-for="lesson in sortedLessons") Tj
+T* () Tj
+T* () Tj
+T* (This repeats one lesson card for every lesson.) Tj
+T* () Tj
+T* (v-model) Tj
+T* () Tj
+T* (Used for two-way form binding.) Tj
+T* () Tj
+T* (Examples:) Tj
+T* () Tj
+T* (- search input;) Tj
+T* (- sort dropdown;) Tj
+T* (- teacher dropdown;) Tj
+T* (- checkout name;) Tj
+T* (- checkout phone;) Tj
+T* (- My Enrolments phone.) Tj
+T* () Tj
+T* (v-if / v-else-if / v-else) Tj
+T* () Tj
+T* (Used to switch between:) Tj
+T* () Tj
+T* (- lesson page;) Tj
+T* (- shopping cart;) Tj
+T* (- My Enrolments.) Tj
+T* () Tj
+ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 1419 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(:disabled) Tj
+T* () Tj
+T* (Used to control buttons.) Tj
+T* () Tj
+T* (Examples:) Tj
+T* () Tj
+T* (- cart button disabled while cart is empty;) Tj
+T* (- Add to Cart disabled when lesson space is zero;) Tj
+T* (- Checkout disabled until name/phone are valid.) Tj
+T* () Tj
+T* (@click) Tj
+T* () Tj
+T* (Runs a Vue method when the user clicks a button.) Tj
+T* () Tj
+T* (@input) Tj
+T* () Tj
+T* (Used for the search input.) Tj
+T* () Tj
+T* (@change) Tj
+T* () Tj
+T* (Used when selecting a teacher.) Tj
+T* () Tj
+T* (@keyup.enter) Tj
+T* () Tj
+T* (Allows Enter to trigger search or enrolment lookup.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (8. API Base URL) Tj
+T* () Tj
+T* (The frontend automatically chooses between local and hosted backend.) Tj
+T* () Tj
+T* (javascript) Tj
+T* (const API_BASE_URL =) Tj
+T* (  \(location.hostname === 'localhost' ||) Tj
+T* (   location.hostname === '127.0.0.1'\)) Tj
+T* (    ? 'http://localhost:3000') Tj
+T* (    : 'https://m01016510-after-school.onrender.com';) Tj
+T* () Tj
+T* () Tj
+T* (So:) Tj
+T* () Tj
+T* (Local) Tj
+T* () Tj
+T* (text) Tj
+T* (Frontend:) Tj
+T* (http://127.0.0.1:5500) Tj
+T* () Tj
+T* (Backend:) Tj
+T* (http://localhost:3000) Tj
+T* () Tj
+T* () Tj
+T* (Hosted) Tj
+T* () Tj
+T* (text) Tj
+T* (Frontend:) Tj
+T* (GitHub Pages) Tj
+T* () Tj
+T* (Backend:) Tj
+T* (Render) Tj
+T* () Tj
+T* () Tj
+T* (The same frontend code therefore works locally and online.) Tj
+T* () Tj
+ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 1250 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(---) Tj
+T* () Tj
+T* (9. Loading Lessons) Tj
+T* () Tj
+T* (When the page starts:) Tj
+T* () Tj
+T* (text) Tj
+T* (mounted\(\)) Tj
+T* () Tj
+T* (loadLessons\(\)) Tj
+T* () Tj
+T* (GET /lessons) Tj
+T* () Tj
+T* (Express) Tj
+T* () Tj
+T* (MongoDB lesson collection) Tj
+T* () Tj
+T* (JSON response) Tj
+T* () Tj
+T* (this.lessons) Tj
+T* () Tj
+T* (v-for displays lesson cards) Tj
+T* () Tj
+T* () Tj
+T* (The frontend uses native fetch\(\).) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (10. Displaying Lessons) Tj
+T* () Tj
+T* (Each lesson contains:) Tj
+T* () Tj
+T* (- topic/subject;) Tj
+T* (- location;) Tj
+T* (- price;) Tj
+T* (- available space;) Tj
+T* (- image.) Tj
+T* () Tj
+T* (The lesson cards are generated with v-for.) Tj
+T* () Tj
+T* (The images are not loaded directly from GitHub Pages.) Tj
+T* () Tj
+T* (They are requested from the Express backend:) Tj
+T* () Tj
+T* (text) Tj
+T* (/images/math.svg) Tj
+T* (/images/science.svg) Tj
+T* (...) Tj
+T* () Tj
+T* () Tj
+T* (This also demonstrates the Express static file middleware.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (11. Sorting) Tj
+T* () Tj
+T* (The user can sort by:) Tj
+T* () Tj
+T* (- subject/topic;) Tj
+T* (- location;) Tj
+T* (- price;) Tj
+T* (- space.) Tj
+T* () Tj
+T* (The user can choose:) Tj
+ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 19 0 R >>
+endobj
+19 0 obj
+<< /Length 1619 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (- ascending;) Tj
+T* (- descending.) Tj
+T* () Tj
+T* (The computed property sortedLessons sorts a copy of the lesson list so the original array is) Tj
+T* (not directly reordered.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (12. Search) Tj
+T* () Tj
+T* (The search challenge is implemented in the backend.) Tj
+T* () Tj
+T* (The frontend does not simply filter the lessons already loaded in the browser.) Tj
+T* () Tj
+T* (Flow:) Tj
+T* () Tj
+T* (text) Tj
+T* (User types) Tj
+T* () Tj
+T* (queueSearch\(\)) Tj
+T* () Tj
+T* (350 ms delay) Tj
+T* () Tj
+T* (searchLessons\(\)) Tj
+T* () Tj
+T* (GET /search?q=<text>) Tj
+T* () Tj
+T* (Express) Tj
+T* () Tj
+T* (MongoDB lesson collection) Tj
+T* () Tj
+T* (search topic/location/price/space) Tj
+T* () Tj
+T* (results returned to Vue) Tj
+T* () Tj
+T* () Tj
+T* (The short delay only stops the application from sending a request on every single key press.) Tj
+T* () Tj
+T* (The actual search still happens in the backend.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (13. Cart) Tj
+T* () Tj
+T* (The shopping cart is temporary frontend state.) Tj
+T* () Tj
+T* (Nothing is saved to MongoDB when the user only clicks Add to Cart.) Tj
+T* () Tj
+T* (addToCart\(\)) Tj
+T* () Tj
+T* (When one lesson is added:) Tj
+T* () Tj
+T* (1. one copy is added to the cart;) Tj
+T* (2. the displayed available space is reduced by one.) Tj
+T* () Tj
+T* (If the same lesson is visible in the normal list and the teacher list, both displayed copies) Tj
+T* (are kept in sync.) Tj
+T* () Tj
+T* (removeFromCart\(\)) Tj
+T* () Tj
+T* (When an item is removed:) Tj
+T* () Tj
+T* (1. the cart item is removed;) Tj
+ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 21 0 R >>
+endobj
+21 0 obj
+<< /Length 1477 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(2. one displayed space is restored.) Tj
+T* () Tj
+T* (Cart button) Tj
+T* () Tj
+T* (The cart button is disabled when the cart is empty.) Tj
+T* () Tj
+T* (When enabled it switches between:) Tj
+T* () Tj
+T* (- lesson page;) Tj
+T* (- cart page.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (14. Checkout Validation) Tj
+T* () Tj
+T* (Checkout is part of the cart page.) Tj
+T* () Tj
+T* (The checkout button is always shown.) Tj
+T* () Tj
+T* (It is only enabled when:) Tj
+T* () Tj
+T* (- there is something in the cart;) Tj
+T* (- the name is valid;) Tj
+T* (- the phone is valid.) Tj
+T* () Tj
+T* (Name) Tj
+T* () Tj
+T* (The name uses a regular expression so it accepts letters/spaces only.) Tj
+T* () Tj
+T* (Phone) Tj
+T* () Tj
+T* (The phone uses a regular expression so it accepts digits only.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (15. Checkout Flow) Tj
+T* () Tj
+T* (Checkout is where temporary frontend data becomes persistent database data.) Tj
+T* () Tj
+T* (The flow is:) Tj
+T* () Tj
+T* (text) Tj
+T* (Cart) Tj
+T* () Tj
+T* (checkout\(\)) Tj
+T* () Tj
+T* (Build quantities) Tj
+T* () Tj
+T* (POST /orders) Tj
+T* () Tj
+T* (MongoDB order collection) Tj
+T* () Tj
+T* (For each lesson:) Tj
+T* (PUT /lessons/:id) Tj
+T* () Tj
+T* (MongoDB lesson collection) Tj
+T* () Tj
+T* (reload lessons from Atlas) Tj
+T* () Tj
+T* () Tj
+T* (Step 1 - Build quantities) Tj
+T* () Tj
+T* (If the same lesson is added multiple times, the frontend groups those cart entries into a) Tj
+T* (quantity.) Tj
+ET
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 23 0 R >>
+endobj
+23 0 obj
+<< /Length 1256 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (Example:) Tj
+T* () Tj
+T* (text) Tj
+T* (Mathematics) Tj
+T* (Mathematics) Tj
+T* (Science) Tj
+T* () Tj
+T* () Tj
+T* (becomes roughly:) Tj
+T* () Tj
+T* (text) Tj
+T* (Mathematics = 2) Tj
+T* (Science = 1) Tj
+T* () Tj
+T* () Tj
+T* (Step 2 - POST order) Tj
+T* () Tj
+T* (The order contains:) Tj
+T* () Tj
+T* (- name;) Tj
+T* (- phone;) Tj
+T* (- lesson IDs;) Tj
+T* (- total number of spaces;) Tj
+T* (- items with lessonId + quantity.) Tj
+T* () Tj
+T* (Step 3 - PUT final spaces) Tj
+T* () Tj
+T* (After the order is saved, the frontend sends the final available space value to:) Tj
+T* () Tj
+T* (text) Tj
+T* (PUT /lessons/:id) Tj
+T* () Tj
+T* () Tj
+T* (Step 4 - Reload database state) Tj
+T* () Tj
+T* (The frontend reloads lessons from the backend so the screen matches Atlas.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (16. MongoDB Atlas) Tj
+T* () Tj
+T* (The application uses:) Tj
+T* () Tj
+T* (text) Tj
+T* (Database:) Tj
+T* (after_school) Tj
+T* () Tj
+T* () Tj
+T* (Collections:) Tj
+T* () Tj
+T* (text) Tj
+T* (lesson) Tj
+T* (teacher) Tj
+T* (order) Tj
+T* () Tj
+T* () Tj
+T* (The browser never connects directly to MongoDB Atlas.) Tj
+T* () Tj
+T* (Only the Express backend connects to Atlas.) Tj
+T* () Tj
+T* (Correct flow:) Tj
+T* () Tj
+T* (text) Tj
+ET
+endstream
+endobj
+24 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 25 0 R >>
+endobj
+25 0 obj
+<< /Length 1091 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(Vue) Tj
+T* () Tj
+T* (fetch\(\)) Tj
+T* () Tj
+T* (Express) Tj
+T* () Tj
+T* (MongoDB native driver) Tj
+T* () Tj
+T* (Atlas) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (17. lesson Collection) Tj
+T* () Tj
+T* (A lesson contains fields such as:) Tj
+T* () Tj
+T* (text) Tj
+T* (_id) Tj
+T* (topic) Tj
+T* (location) Tj
+T* (price) Tj
+T* (space) Tj
+T* (image) Tj
+T* () Tj
+T* () Tj
+T* (The starting seed data contains 10 lessons.) Tj
+T* () Tj
+T* (Each begins with:) Tj
+T* () Tj
+T* (text) Tj
+T* (space: 5) Tj
+T* () Tj
+T* () Tj
+T* (After real orders are placed, the space value changes.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (18. teacher Collection) Tj
+T* () Tj
+T* (A teacher contains:) Tj
+T* () Tj
+T* (text) Tj
+T* (_id) Tj
+T* (firstName) Tj
+T* (lastName) Tj
+T* (lessonIDs) Tj
+T* () Tj
+T* () Tj
+T* (lessonIDs stores one or more lesson IDs taught by that teacher.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (19. order Collection) Tj
+T* () Tj
+T* (An order contains:) Tj
+T* () Tj
+T* (text) Tj
+T* (_id) Tj
+T* (name) Tj
+T* (phone) Tj
+T* (lessonIDs) Tj
+T* (numberOfSpaces) Tj
+T* (items) Tj
+ET
+endstream
+endobj
+26 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 27 0 R >>
+endobj
+27 0 obj
+<< /Length 1379 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(createdAt) Tj
+T* () Tj
+T* () Tj
+T* (The items array stores:) Tj
+T* () Tj
+T* (text) Tj
+T* (lessonId) Tj
+T* (quantity) Tj
+T* () Tj
+T* () Tj
+T* (This makes it possible to calculate purchased enrolment quantities.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (20. Native MongoDB Driver) Tj
+T* () Tj
+T* (The backend uses:) Tj
+T* () Tj
+T* (javascript) Tj
+T* (const { MongoClient, ObjectId } = require\('mongodb'\);) Tj
+T* () Tj
+T* () Tj
+T* (Important operations used in the project include:) Tj
+T* () Tj
+T* (- find\(\)) Tj
+T* (- findOne\(\)) Tj
+T* (- insertOne\(\)) Tj
+T* (- updateOne\(\)) Tj
+T* (- findOneAndUpdate\(\)) Tj
+T* (- toArray\(\)) Tj
+T* (- $set) Tj
+T* (- $in) Tj
+T* (- $expr) Tj
+T* (- $regexMatch) Tj
+T* () Tj
+T* (No Mongoose is used.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (21. Express Middleware) Tj
+T* () Tj
+T* (Middleware runs before or between routes.) Tj
+T* () Tj
+T* (The important middleware in this project includes:) Tj
+T* () Tj
+T* (express.json\(\)) Tj
+T* () Tj
+T* (Reads JSON request bodies.) Tj
+T* () Tj
+T* (Without this, req.body would not contain the JSON sent by Vue/Postman.) Tj
+T* () Tj
+T* (CORS middleware) Tj
+T* () Tj
+T* (Allows the frontend to call the backend from a different origin.) Tj
+T* () Tj
+T* (Example:) Tj
+T* () Tj
+T* (text) Tj
+T* (GitHub Pages) Tj
+T* () Tj
+T* (Render backend) Tj
+T* () Tj
+T* () Tj
+T* (Request logger) Tj
+ET
+endstream
+endobj
+28 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 29 0 R >>
+endobj
+29 0 obj
+<< /Length 1270 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (Logs every incoming request.) Tj
+T* () Tj
+T* (Static image middleware) Tj
+T* () Tj
+T* (Serves lesson images from:) Tj
+T* () Tj
+T* (text) Tj
+T* (public/images/) Tj
+T* () Tj
+T* () Tj
+T* (If an image is not found, a 404 JSON response is returned.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (22. Request Logger) Tj
+T* () Tj
+T* (Each request gets a small ID.) Tj
+T* () Tj
+T* (Example:) Tj
+T* () Tj
+T* (text) Tj
+T* (REQ-0001) Tj
+T* (REQ-0002) Tj
+T* (REQ-0003) Tj
+T* () Tj
+T* () Tj
+T* (This makes one request easier to follow in Render logs.) Tj
+T* () Tj
+T* (A request can show:) Tj
+T* () Tj
+T* (text) Tj
+T* ([REQUEST]) Tj
+T* ([HTTP]) Tj
+T* ([ROUTE]) Tj
+T* ([FRONTEND]) Tj
+T* ([POSTMAN]) Tj
+T* ([INPUT]) Tj
+T* ([DATABASE]) Tj
+T* ([RESULT]) Tj
+T* ([SEND]) Tj
+T* ([RESPONSE]) Tj
+T* ([TIME]) Tj
+T* () Tj
+T* () Tj
+T* (The purpose is to make it clear:) Tj
+T* () Tj
+T* (- what request arrived;) Tj
+T* (- what Vue/Postman action caused it;) Tj
+T* (- what collection was used;) Tj
+T* (- what MongoDB operation happened;) Tj
+T* (- what result was returned.) Tj
+T* () Tj
+T* (Phone query values are masked in the logs.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (23. GET /lessons) Tj
+T* () Tj
+T* (Route:) Tj
+T* () Tj
+T* (text) Tj
+T* (GET /lessons) Tj
+T* () Tj
+ET
+endstream
+endobj
+30 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 31 0 R >>
+endobj
+31 0 obj
+<< /Length 1062 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (Used by:) Tj
+T* () Tj
+T* (text) Tj
+T* (Vue loadLessons\(\)) Tj
+T* (Postman GET All Lessons) Tj
+T* () Tj
+T* () Tj
+T* (Database:) Tj
+T* () Tj
+T* (text) Tj
+T* (after_school) Tj
+T* () Tj
+T* (lesson) Tj
+T* () Tj
+T* () Tj
+T* (MongoDB:) Tj
+T* () Tj
+T* (javascript) Tj
+T* (find\({}\).toArray\(\)) Tj
+T* () Tj
+T* () Tj
+T* (Result:) Tj
+T* () Tj
+T* (all lessons returned as JSON.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (24. POST /orders) Tj
+T* () Tj
+T* (Route:) Tj
+T* () Tj
+T* (text) Tj
+T* (POST /orders) Tj
+T* () Tj
+T* () Tj
+T* (Used by:) Tj
+T* () Tj
+T* (text) Tj
+T* (Vue checkout\(\)) Tj
+T* (Postman POST New Order) Tj
+T* () Tj
+T* () Tj
+T* (The backend validates the main order fields, then uses:) Tj
+T* () Tj
+T* (javascript) Tj
+T* (insertOne\(order\)) Tj
+T* () Tj
+T* () Tj
+T* (on the order collection.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (25. PUT /lessons/:id) Tj
+T* () Tj
+T* (Route:) Tj
+T* () Tj
+T* (text) Tj
+T* (PUT /lessons/:id) Tj
+T* () Tj
+T* () Tj
+T* (The backend accepts allowed fields such as:) Tj
+T* () Tj
+T* (- topic;) Tj
+ET
+endstream
+endobj
+32 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 33 0 R >>
+endobj
+33 0 obj
+<< /Length 1272 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(- location;) Tj
+T* (- price;) Tj
+T* (- space;) Tj
+T* (- image.) Tj
+T* () Tj
+T* (It uses:) Tj
+T* () Tj
+T* (javascript) Tj
+T* ($set) Tj
+T* () Tj
+T* () Tj
+T* (so the supplied value is saved directly.) Tj
+T* () Tj
+T* (This is important because the route is not limited to only incrementing or decrementing) Tj
+T* (space.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (26. Search Challenge) Tj
+T* () Tj
+T* (Route:) Tj
+T* () Tj
+T* (text) Tj
+T* (GET /search?q=) Tj
+T* () Tj
+T* () Tj
+T* (The backend searches:) Tj
+T* () Tj
+T* (- topic;) Tj
+T* (- location;) Tj
+T* (- price;) Tj
+T* (- space.) Tj
+T* () Tj
+T* (Text fields use regular expressions.) Tj
+T* () Tj
+T* (Numeric values are converted to strings for search.) Tj
+T* () Tj
+T* (The search therefore works without the user choosing which field to search.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (27. Teachers Challenge) Tj
+T* () Tj
+T* (Routes:) Tj
+T* () Tj
+T* (text) Tj
+T* (GET /teachers) Tj
+T* (GET /teachers/:id/lessons) Tj
+T* () Tj
+T* () Tj
+T* (Flow:) Tj
+T* () Tj
+T* (text) Tj
+T* (Select teacher) Tj
+T* () Tj
+T* (GET /teachers/:id/lessons) Tj
+T* () Tj
+T* (teacher.findOne\(\)) Tj
+T* () Tj
+T* (read lessonIDs) Tj
+T* () Tj
+T* (convert IDs to ObjectId) Tj
+T* () Tj
+T* (lesson.find\({ _id: { $in: ... } }\)) Tj
+ET
+endstream
+endobj
+34 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 35 0 R >>
+endobj
+35 0 obj
+<< /Length 1266 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (return teacher lessons) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (28. Enrolment Challenge) Tj
+T* () Tj
+T* (Required route:) Tj
+T* () Tj
+T* (text) Tj
+T* (GET /enrolment/:lessonid) Tj
+T* () Tj
+T* () Tj
+T* (Purpose:) Tj
+T* () Tj
+T* (return the number of spaces already purchased for one lesson.) Tj
+T* () Tj
+T* (The backend finds orders containing the lesson ID, then adds the saved quantities.) Tj
+T* () Tj
+T* (This is the actual enrolment challenge route.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (29. Extra - My Enrolments) Tj
+T* () Tj
+T* (Route:) Tj
+T* () Tj
+T* (text) Tj
+T* (GET /my-enrolments?phone=) Tj
+T* () Tj
+T* () Tj
+T* (This is an extra feature.) Tj
+T* () Tj
+T* (It does not replace:) Tj
+T* () Tj
+T* (text) Tj
+T* (GET /enrolment/:lessonid) Tj
+T* () Tj
+T* () Tj
+T* (Flow:) Tj
+T* () Tj
+T* (text) Tj
+T* (Phone) Tj
+T* () Tj
+T* (order.find\({ phone }\)) Tj
+T* () Tj
+T* (read order.items) Tj
+T* () Tj
+T* (find matching lessons) Tj
+T* () Tj
+T* (return readable enrolment details) Tj
+T* () Tj
+T* () Tj
+T* (The saved information comes from Atlas.) Tj
+T* () Tj
+T* (The project does not use localStorage as the persistent database.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (30. Extra - De-enrol) Tj
+T* () Tj
+T* (Route:) Tj
+T* () Tj
+ET
+endstream
+endobj
+36 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 37 0 R >>
+endobj
+37 0 obj
+<< /Length 1292 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(text) Tj
+T* (DELETE /enrolments/:orderId/:lessonId) Tj
+T* () Tj
+T* () Tj
+T* (Flow:) Tj
+T* () Tj
+T* (text) Tj
+T* (Find order) Tj
+T* () Tj
+T* (reduce/remove one purchased quantity) Tj
+T* () Tj
+T* (update order) Tj
+T* () Tj
+T* (find lesson) Tj
+T* () Tj
+T* (restore one lesson space) Tj
+T* () Tj
+T* () Tj
+T* (This keeps the order and lesson availability consistent.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (31. seed.js) Tj
+T* () Tj
+T* (seed.js is used only when I intentionally want to reset the database.) Tj
+T* () Tj
+T* (It deletes the current:) Tj
+T* () Tj
+T* (- lesson;) Tj
+T* (- order;) Tj
+T* (- teacher) Tj
+T* () Tj
+T* (data and recreates:) Tj
+T* () Tj
+T* (- 10 lessons;) Tj
+T* (- 5 spaces per lesson;) Tj
+T* (- 4 teachers;) Tj
+T* (- 0 orders.) Tj
+T* () Tj
+T* (Command:) Tj
+T* () Tj
+T* (bash) Tj
+T* (npm run seed) Tj
+T* () Tj
+T* () Tj
+T* (Warning) Tj
+T* () Tj
+T* (This is destructive.) Tj
+T* () Tj
+T* (Do not run it casually because it removes existing orders.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (32. Why Fixed IDs Are Used in seed.js) Tj
+T* () Tj
+T* (The lesson and teacher IDs are deliberately fixed.) Tj
+T* () Tj
+T* (This makes Postman testing easier because variables such as:) Tj
+T* () Tj
+T* (text) Tj
+T* (lessonId) Tj
+T* (teacherId) Tj
+T* () Tj
+T* () Tj
+ET
+endstream
+endobj
+38 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 39 0 R >>
+endobj
+39 0 obj
+<< /Length 1326 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(continue to work after reseeding.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (33. export.js) Tj
+T* () Tj
+T* (export.js creates JSON copies of the Atlas collections.) Tj
+T* () Tj
+T* (Command:) Tj
+T* () Tj
+T* (bash) Tj
+T* (npm run export) Tj
+T* () Tj
+T* () Tj
+T* (It exports:) Tj
+T* () Tj
+T* (text) Tj
+T* (lesson.json) Tj
+T* (order.json) Tj
+T* (teacher.json) Tj
+T* () Tj
+T* () Tj
+T* (These are useful for the final coursework submission.) Tj
+T* () Tj
+T* (The export should be run near final submission so the files match the final database state.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (34. Postman) Tj
+T* () Tj
+T* (The backend repository contains a Postman collection and two environments.) Tj
+T* () Tj
+T* (Local environment) Tj
+T* () Tj
+T* (Uses:) Tj
+T* () Tj
+T* (text) Tj
+T* (http://localhost:3000) Tj
+T* () Tj
+T* () Tj
+T* (Render environment) Tj
+T* () Tj
+T* (Uses:) Tj
+T* () Tj
+T* (text) Tj
+T* (https://m01016510-after-school.onrender.com) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (35. Postman Request Groups) Tj
+T* () Tj
+T* (01 - Core REST Requirements) Tj
+T* () Tj
+T* (- GET All Lessons) Tj
+T* (- POST New Order) Tj
+T* (- PUT Lesson Space) Tj
+T* (- PUT Lesson Price) Tj
+T* () Tj
+T* (02 - Challenge Tasks) Tj
+T* () Tj
+T* (- Search Lessons) Tj
+T* (- GET Teachers) Tj
+T* (- GET Teacher Lessons) Tj
+ET
+endstream
+endobj
+40 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 41 0 R >>
+endobj
+41 0 obj
+<< /Length 1227 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(- GET Enrolment) Tj
+T* () Tj
+T* (03 - Static Image Middleware) Tj
+T* () Tj
+T* (- GET Valid Image) Tj
+T* (- GET Missing Image) Tj
+T* () Tj
+T* (04 - Extra Enrolment Features) Tj
+T* () Tj
+T* (- GET My Enrolments) Tj
+T* (- DELETE One Enrolment) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (36. Postman Variables) Tj
+T* () Tj
+T* (Important variables include:) Tj
+T* () Tj
+T* (text) Tj
+T* (baseUrl) Tj
+T* (lessonId) Tj
+T* (teacherId) Tj
+T* (phone) Tj
+T* (orderId) Tj
+T* () Tj
+T* () Tj
+T* (The POST New Order request automatically saves the returned orderId into the selected) Tj
+T* (Postman environment.) Tj
+T* () Tj
+T* (This makes the extra DELETE request easier to test.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (37. Render Hosting) Tj
+T* () Tj
+T* (The backend is hosted by Render.) Tj
+T* () Tj
+T* (Current service:) Tj
+T* () Tj
+T* (text) Tj
+T* (M01016510-after-school) Tj
+T* () Tj
+T* () Tj
+T* (Render configuration:) Tj
+T* () Tj
+T* (text) Tj
+T* (Repository:) Tj
+T* (Lvish10/CST3144-Backend) Tj
+T* () Tj
+T* (Branch:) Tj
+T* (main) Tj
+T* () Tj
+T* (Auto Deploy:) Tj
+T* (yes) Tj
+T* () Tj
+T* (Runtime:) Tj
+T* (Node.js) Tj
+T* () Tj
+T* (Build:) Tj
+T* (npm install) Tj
+T* () Tj
+T* (Start:) Tj
+T* (npm start) Tj
+T* () Tj
+ET
+endstream
+endobj
+42 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 43 0 R >>
+endobj
+43 0 obj
+<< /Length 1411 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (npm start runs:) Tj
+T* () Tj
+T* (text) Tj
+T* (node server.js) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (38. Why the Backend Keeps Running When My Laptop Is Off) Tj
+T* () Tj
+T* (The hosted backend is not running from my laptop.) Tj
+T* () Tj
+T* (The process is:) Tj
+T* () Tj
+T* (text) Tj
+T* (GitHub backend repository) Tj
+T* () Tj
+T* (Render clones the code) Tj
+T* () Tj
+T* (npm install) Tj
+T* () Tj
+T* (npm start) Tj
+T* () Tj
+T* (node server.js) Tj
+T* () Tj
+T* (Express runs on Render's server) Tj
+T* () Tj
+T* () Tj
+T* (My laptop is only needed for development/local testing.) Tj
+T* () Tj
+T* (The hosted API can therefore continue working when my laptop is off.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (39. Render Auto Deploy) Tj
+T* () Tj
+T* (Auto Deploy is enabled.) Tj
+T* () Tj
+T* (When a new commit is pushed to the backend main branch:) Tj
+T* () Tj
+T* (text) Tj
+T* (GitHub commit) Tj
+T* () Tj
+T* (Render detects it) Tj
+T* () Tj
+T* (new deployment) Tj
+T* () Tj
+T* (npm install) Tj
+T* () Tj
+T* (npm start) Tj
+T* () Tj
+T* (new server version becomes live) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (40. Render Free Plan Behaviour) Tj
+T* () Tj
+T* (The service uses the free Render plan.) Tj
+T* () Tj
+T* (A free service can sometimes sleep after inactivity.) Tj
+T* () Tj
+T* (This means the first request after a quiet period may take longer while the service wakes) Tj
+ET
+endstream
+endobj
+44 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 45 0 R >>
+endobj
+45 0 obj
+<< /Length 1318 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(up.) Tj
+T* () Tj
+T* (That does not mean the backend must be manually started again.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (41. GitHub Pages) Tj
+T* () Tj
+T* (The frontend is hosted on GitHub Pages.) Tj
+T* () Tj
+T* (GitHub Pages serves static frontend files:) Tj
+T* () Tj
+T* (- index.html;) Tj
+T* (- style.css;) Tj
+T* (- Vue CDN request.) Tj
+T* () Tj
+T* (The browser then calls the Render backend.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (42. Rebuilding the Project on Another Laptop) Tj
+T* () Tj
+T* (Install:) Tj
+T* () Tj
+T* (1. Visual Studio Code) Tj
+T* (2. Git) Tj
+T* (3. Node.js 20+) Tj
+T* (4. Live Server VS Code extension) Tj
+T* (5. Postman) Tj
+T* () Tj
+T* (Create a working folder:) Tj
+T* () Tj
+T* (bash) Tj
+T* (mkdir CST3144-Workspace) Tj
+T* (cd CST3144-Workspace) Tj
+T* () Tj
+T* () Tj
+T* (Clone frontend:) Tj
+T* () Tj
+T* (bash) Tj
+T* (git clone https://github.com/Lvish10/CST3144.git frontend) Tj
+T* () Tj
+T* () Tj
+T* (Clone backend:) Tj
+T* () Tj
+T* (bash) Tj
+T* (git clone https://github.com/Lvish10/CST3144-Backend.git backend) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (43. Backend Local Setup) Tj
+T* () Tj
+T* (Move into the backend:) Tj
+T* () Tj
+T* (bash) Tj
+T* (cd backend) Tj
+T* () Tj
+T* () Tj
+T* (Install dependencies:) Tj
+T* () Tj
+T* (bash) Tj
+T* (npm install) Tj
+T* () Tj
+ET
+endstream
+endobj
+46 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 47 0 R >>
+endobj
+47 0 obj
+<< /Length 1085 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (This recreates node_modules.) Tj
+T* () Tj
+T* (Do not copy node_modules between computers.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (44. Local .env) Tj
+T* () Tj
+T* (Create:) Tj
+T* () Tj
+T* (text) Tj
+T* (backend/.env) Tj
+T* () Tj
+T* () Tj
+T* (based on:) Tj
+T* () Tj
+T* (text) Tj
+T* (.env.example) Tj
+T* () Tj
+T* () Tj
+T* (Example:) Tj
+T* () Tj
+T* (text) Tj
+T* (PORT=3000) Tj
+T* (MONGODB_URI=<real Atlas connection string>) Tj
+T* (DB_NAME=after_school) Tj
+T* (FRONTEND_ORIGIN=http://127.0.0.1:5500) Tj
+T* () Tj
+T* () Tj
+T* (Do not commit the real .env.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (45. Starting the Backend Locally) Tj
+T* () Tj
+T* (Run:) Tj
+T* () Tj
+T* (bash) Tj
+T* (npm start) Tj
+T* () Tj
+T* () Tj
+T* (Expected local API:) Tj
+T* () Tj
+T* (text) Tj
+T* (http://localhost:3000) Tj
+T* () Tj
+T* () Tj
+T* (Test:) Tj
+T* () Tj
+T* (text) Tj
+T* (http://localhost:3000/lessons) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (46. Starting the Frontend Locally) Tj
+T* () Tj
+T* (Open:) Tj
+T* () Tj
+T* (text) Tj
+T* (frontend/index.html) Tj
+T* () Tj
+T* () Tj
+ET
+endstream
+endobj
+48 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 49 0 R >>
+endobj
+49 0 obj
+<< /Length 1475 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(with Live Server.) Tj
+T* () Tj
+T* (Typical address:) Tj
+T* () Tj
+T* (text) Tj
+T* (http://127.0.0.1:5500/) Tj
+T* () Tj
+T* () Tj
+T* (Because the hostname is local, the frontend automatically uses:) Tj
+T* () Tj
+T* (text) Tj
+T* (http://localhost:3000) Tj
+T* () Tj
+T* () Tj
+T* (as its backend.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (47. VS Code Debugging) Tj
+T* () Tj
+T* (The frontend and backend repositories contain .vscode/launch.json.) Tj
+T* () Tj
+T* (Backend) Tj
+T* () Tj
+T* (The backend debugger can run:) Tj
+T* () Tj
+T* (text) Tj
+T* (server.js) Tj
+T* () Tj
+T* () Tj
+T* (with the local .env.) Tj
+T* () Tj
+T* (A breakpoint can be placed inside:) Tj
+T* () Tj
+T* (javascript) Tj
+T* (app.get\('/lessons', ...\)) Tj
+T* () Tj
+T* () Tj
+T* (Then requesting /lessons will pause execution there.) Tj
+T* () Tj
+T* (Frontend) Tj
+T* () Tj
+T* (The browser debugger can open either:) Tj
+T* () Tj
+T* (- local Live Server;) Tj
+T* (- GitHub Pages.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (48. How I Would Explain One Feature During the Demo) Tj
+T* () Tj
+T* (A good explanation pattern is:) Tj
+T* () Tj
+T* (1. show the frontend button/input;) Tj
+T* (2. show the Vue method;) Tj
+T* (3. show the fetch\(\) call;) Tj
+T* (4. show the Express route;) Tj
+T* (5. explain the MongoDB collection/operation;) Tj
+T* (6. show the Render log;) Tj
+T* (7. show the Postman request if relevant;) Tj
+T* (8. show the returned result.) Tj
+T* () Tj
+T* (Example for lessons:) Tj
+T* () Tj
+ET
+endstream
+endobj
+50 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 51 0 R >>
+endobj
+51 0 obj
+<< /Length 1275 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(text) Tj
+T* (index.html) Tj
+T* () Tj
+T* (mounted\(\)) Tj
+T* () Tj
+T* (loadLessons\(\)) Tj
+T* () Tj
+T* (fetch\('/lessons'\)) Tj
+T* () Tj
+T* (Express GET /lessons) Tj
+T* () Tj
+T* (lesson.find\({}\)) Tj
+T* () Tj
+T* (JSON returned) Tj
+T* () Tj
+T* (Vue v-for) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (49. Assignment Requirement Mapping) Tj
+T* () Tj
+T* (Frontend lesson display) Tj
+T* () Tj
+T* (Implemented:) Tj
+T* () Tj
+T* (- at least 10 lessons in the starting dataset;) Tj
+T* (- topic;) Tj
+T* (- location;) Tj
+T* (- price;) Tj
+T* (- space;) Tj
+T* (- image;) Tj
+T* (- Vue v-for.) Tj
+T* () Tj
+T* (Sorting) Tj
+T* () Tj
+T* (Implemented:) Tj
+T* () Tj
+T* (- subject/topic;) Tj
+T* (- location;) Tj
+T* (- price;) Tj
+T* (- spaces;) Tj
+T* (- ascending;) Tj
+T* (- descending.) Tj
+T* () Tj
+T* (Add to Cart) Tj
+T* () Tj
+T* (Implemented:) Tj
+T* () Tj
+T* (- button visible;) Tj
+T* (- disabled at zero spaces;) Tj
+T* (- one click adds one item;) Tj
+T* (- displayed availability decreases by one.) Tj
+T* () Tj
+T* (Shopping Cart) Tj
+T* () Tj
+T* (Implemented:) Tj
+T* () Tj
+T* (- cart disabled while empty;) Tj
+T* (- separate cart view;) Tj
+T* (- all selected lessons shown;) Tj
+T* (- removing an item restores one displayed space.) Tj
+T* () Tj
+T* (Checkout) Tj
+ET
+endstream
+endobj
+52 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 53 0 R >>
+endobj
+53 0 obj
+<< /Length 1316 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (Implemented:) Tj
+T* () Tj
+T* (- checkout is in cart view;) Tj
+T* (- name validation;) Tj
+T* (- phone validation;) Tj
+T* (- button disabled until valid;) Tj
+T* (- order confirmation shown.) Tj
+T* () Tj
+T* (MongoDB) Tj
+T* () Tj
+T* (Implemented:) Tj
+T* () Tj
+T* (- lesson collection;) Tj
+T* (- order collection;) Tj
+T* (- teacher collection.) Tj
+T* () Tj
+T* (Middleware) Tj
+T* () Tj
+T* (Implemented:) Tj
+T* () Tj
+T* (- request logger;) Tj
+T* (- static lesson image middleware;) Tj
+T* (- missing image error.) Tj
+T* () Tj
+T* (REST) Tj
+T* () Tj
+T* (Implemented:) Tj
+T* () Tj
+T* (- GET /lessons;) Tj
+T* (- POST /orders;) Tj
+T* (- PUT /lessons/:id.) Tj
+T* () Tj
+T* (Fetch) Tj
+T* () Tj
+T* (Implemented using native browser fetch\(\).) Tj
+T* () Tj
+T* (No Axios is used.) Tj
+T* () Tj
+T* (Search challenge) Tj
+T* () Tj
+T* (Backend search implemented.) Tj
+T* () Tj
+T* (Teachers challenge) Tj
+T* () Tj
+T* (Teacher data and teacher-to-lesson lookup implemented.) Tj
+T* () Tj
+T* (Enrolment challenge) Tj
+T* () Tj
+T* (GET /enrolment/:lessonid implemented.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (50. Extras Versus Required Features) Tj
+T* () Tj
+T* (Required enrolment challenge:) Tj
+T* () Tj
+T* (text) Tj
+T* (GET /enrolment/:lessonid) Tj
+T* () Tj
+T* () Tj
+T* (Extras:) Tj
+T* () Tj
+T* (text) Tj
+ET
+endstream
+endobj
+54 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 55 0 R >>
+endobj
+55 0 obj
+<< /Length 1353 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(GET /my-enrolments?phone=) Tj
+T* (DELETE /enrolments/:orderId/:lessonId) Tj
+T* () Tj
+T* () Tj
+T* (The extras improve the application but are kept clearly separate from the required) Tj
+T* (challenge.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (51. What to Have Open During the Demonstration) Tj
+T* () Tj
+T* (Recommended:) Tj
+T* () Tj
+T* (1. GitHub Pages frontend) Tj
+T* (2. Render Logs) Tj
+T* (3. MongoDB Atlas) Tj
+T* (4. frontend repository in VS Code) Tj
+T* (5. backend repository in VS Code) Tj
+T* (6. Postman) Tj
+T* (7. frontend GitHub repository) Tj
+T* (8. backend GitHub repository) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (52. Useful Demo Searches in VS Code) Tj
+T* () Tj
+T* (Frontend:) Tj
+T* () Tj
+T* (text) Tj
+T* (SECTION) Tj
+T* (SEARCH) Tj
+T* (CART) Tj
+T* (CHECKOUT) Tj
+T* (TEACHERS) Tj
+T* (ENROLMENT) Tj
+T* (MY ENROLMENTS) Tj
+T* (DE-ENROL) Tj
+T* () Tj
+T* () Tj
+T* (Backend:) Tj
+T* () Tj
+T* (text) Tj
+T* (SECTION) Tj
+T* (REQUEST LOGGER) Tj
+T* (GET /lessons) Tj
+T* (POST /orders) Tj
+T* (PUT /lessons/:id) Tj
+T* (SEARCH) Tj
+T* (TEACHERS) Tj
+T* (ENROLMENT) Tj
+T* (MY ENROLMENTS) Tj
+T* (DE-ENROL) Tj
+T* (START SERVER) Tj
+T* () Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (53. Things I Should Be Able to Explain) Tj
+T* () Tj
+T* (Vue) Tj
+T* () Tj
+T* (- What Vue is) Tj
+T* (- What Vue.createApp\(\) does) Tj
+T* (- What data\(\) does) Tj
+ET
+endstream
+endobj
+56 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 57 0 R >>
+endobj
+57 0 obj
+<< /Length 1348 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(- What a computed property is) Tj
+T* (- What methods are) Tj
+T* (- What mounted\(\) does) Tj
+T* (- What v-for does) Tj
+T* (- What v-model does) Tj
+T* (- What :disabled means) Tj
+T* (- What @click means) Tj
+T* () Tj
+T* (JavaScript) Tj
+T* () Tj
+T* (- arrays;) Tj
+T* (- objects;) Tj
+T* (- map\(\);) Tj
+T* (- find\(\);) Tj
+T* (- reduce\(\);) Tj
+T* (- regular expressions;) Tj
+T* (- async/await;) Tj
+T* (- Promises;) Tj
+T* (- try/catch/finally.) Tj
+T* () Tj
+T* (REST) Tj
+T* () Tj
+T* (- GET;) Tj
+T* (- POST;) Tj
+T* (- PUT;) Tj
+T* (- DELETE;) Tj
+T* (- JSON;) Tj
+T* (- request;) Tj
+T* (- response;) Tj
+T* (- HTTP status codes.) Tj
+T* () Tj
+T* (Express) Tj
+T* () Tj
+T* (- routes;) Tj
+T* (- middleware;) Tj
+T* (- req;) Tj
+T* (- res;) Tj
+T* (- next\(\);) Tj
+T* (- express.json\(\);) Tj
+T* (- express.static\(\).) Tj
+T* () Tj
+T* (MongoDB) Tj
+T* () Tj
+T* (- database;) Tj
+T* (- collection;) Tj
+T* (- document;) Tj
+T* (- ObjectId;) Tj
+T* (- MongoClient;) Tj
+T* (- find;) Tj
+T* (- findOne;) Tj
+T* (- insertOne;) Tj
+T* (- updateOne;) Tj
+T* (- findOneAndUpdate;) Tj
+T* (- $set;) Tj
+T* (- $in.) Tj
+T* () Tj
+T* (Hosting) Tj
+T* () Tj
+T* (- GitHub Pages;) Tj
+T* (- Render;) Tj
+T* (- MongoDB Atlas;) Tj
+T* (- why the backend works when the laptop is off;) Tj
+T* (- why Render can automatically redeploy after a GitHub commit.) Tj
+T* () Tj
+ET
+endstream
+endobj
+58 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 59 0 R >>
+endobj
+59 0 obj
+<< /Length 1953 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(---) Tj
+T* () Tj
+T* (54. Common Demo Questions) Tj
+T* () Tj
+T* (Why do you use fetch?) Tj
+T* () Tj
+T* (Because the coursework frontend communicates with the Express REST API using the browser's) Tj
+T* (native Promise-based fetch\(\) function.) Tj
+T* () Tj
+T* (Why not Axios?) Tj
+T* () Tj
+T* (Because native fetch\(\) is used and additional HTTP libraries are not needed.) Tj
+T* () Tj
+T* (Why not Mongoose?) Tj
+T* () Tj
+T* (The backend connects with the native MongoDB Node.js driver.) Tj
+T* () Tj
+T* (What does v-for do?) Tj
+T* () Tj
+T* (It repeats the lesson/teacher template for each item in an array.) Tj
+T* () Tj
+T* (What does mounted\(\) do?) Tj
+T* () Tj
+T* (It runs after Vue has been attached to the page. I use it to load the initial lessons and) Tj
+T* (teachers.) Tj
+T* () Tj
+T* (What is middleware?) Tj
+T* () Tj
+T* (Code that runs during the request/response process before the final response is sent.) Tj
+T* () Tj
+T* (Why do you use express.json\(\)?) Tj
+T* () Tj
+T* (It parses incoming JSON request bodies so I can access them through req.body.) Tj
+T* () Tj
+T* (What is ObjectId?) Tj
+T* () Tj
+T* (MongoDB's common identifier type for documents.) Tj
+T* () Tj
+T* (Why use $set in the PUT route?) Tj
+T* () Tj
+T* (Because I need to set an allowed lesson field to the value supplied in the request.) Tj
+T* () Tj
+T* (Where is the search performed?) Tj
+T* () Tj
+T* (In the backend against MongoDB, not by only filtering the frontend array.) Tj
+T* () Tj
+T* (How is enrolment calculated?) Tj
+T* () Tj
+T* (The backend finds orders that contain the lesson and adds the saved purchased quantities.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (55. Troubleshooting) Tj
+T* () Tj
+T* (Frontend says Failed to fetch) Tj
+T* () Tj
+T* (Check:) Tj
+T* () Tj
+T* (- Render is reachable;) Tj
+T* (- local backend is running if testing locally;) Tj
+T* (- CORS origin;) Tj
+T* (- browser console.) Tj
+T* () Tj
+T* (Local backend will not start) Tj
+ET
+endstream
+endobj
+60 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 61 0 R >>
+endobj
+61 0 obj
+<< /Length 1390 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+() Tj
+T* (Check:) Tj
+T* () Tj
+T* (- .env;) Tj
+T* (- MongoDB URI;) Tj
+T* (- npm install;) Tj
+T* (- port 3000.) Tj
+T* () Tj
+T* (GitHub Pages seems old) Tj
+T* () Tj
+T* (Check:) Tj
+T* () Tj
+T* (- latest frontend commit is pushed;) Tj
+T* (- hard refresh the page;) Tj
+T* (- Pages deployment finished.) Tj
+T* () Tj
+T* (Images do not load) Tj
+T* () Tj
+T* (Test:) Tj
+T* () Tj
+T* (text) Tj
+T* (/images/math.svg) Tj
+T* () Tj
+T* () Tj
+T* (and:) Tj
+T* () Tj
+T* (text) Tj
+T* (/images/missing.svg) Tj
+T* () Tj
+T* () Tj
+T* (Postman IDs stop working after reset) Tj
+T* () Tj
+T* (Use the IDs from the seeded dataset and make sure the correct environment is selected.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (56. Final Database Export) Tj
+T* () Tj
+T* (Near submission:) Tj
+T* () Tj
+T* (bash) Tj
+T* (npm run export) Tj
+T* () Tj
+T* () Tj
+T* (Check that the export contains:) Tj
+T* () Tj
+T* (text) Tj
+T* (lesson.json) Tj
+T* (order.json) Tj
+T* (teacher.json) Tj
+T* () Tj
+T* () Tj
+T* (These should represent the database state intended for submission.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (57. Submission Instructions) Tj
+T* () Tj
+T* (The coursework submission consists of **a single ZIP file**.) Tj
+T* () Tj
+T* (The ZIP file must be **no more than 10 MB in size**, and it must contain the following) Tj
+T* (elements:) Tj
+T* () Tj
+T* (- The code in **2 folders**, respectively for:) Tj
+ET
+endstream
+endobj
+62 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 63 0 R >>
+endobj
+63 0 obj
+<< /Length 2153 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(- the **Vue.js App**;) Tj
+T* (- the **Express.js App**.) Tj
+T* (- **Do not include the node_modules folder**, otherwise the ZIP will be too large.) Tj
+T* () Tj
+T* (- A **README file** containing these links:) Tj
+T* (- **[Vue.js App]** the link to the GitHub repository;) Tj
+T* (- **[Vue.js App]** the link to GitHub Pages where the app can run directly;) Tj
+T* (- **[Express.js App]** the link to the GitHub repository;) Tj
+T* (- **[Express.js App]** the link to the Render route that returns all lessons.) Tj
+T* () Tj
+T* (- **All MongoDB Atlas collections**, including at least the **lesson** and **order**) Tj
+T* (collections, exported from MongoDB Atlas.) Tj
+T* (- MongoDB Compass export guidance:) Tj
+T* (    https://docs.mongodb.com/compass/current/import-export#export-data-froma-collection) Tj
+T* () Tj
+T* (- The **Postman requests** created for the coursework.) Tj
+T* (- Postman export guidance:) Tj
+T* (    https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data) Tj
+T* () Tj
+T* (- A document declaring the use of AI, following the **"Record and Acknowledgement of GenAI) Tj
+T* (Use"** table in the module handbook.) Tj
+T* () Tj
+T* (Text area when uploading the submission) Tj
+T* () Tj
+T* (The text area used when uploading the coursework should include the **same information) Tj
+T* (requested for the README file**.) Tj
+T* () Tj
+T* (Practical submission structure) Tj
+T* () Tj
+T* (A clean final package can look like:) Tj
+T* () Tj
+T* (text) Tj
+T* (CST3144-Submission/) Tj
+T* ( Vue-App/) Tj
+T* (    index.html) Tj
+T* (    style.css) Tj
+T* (    README.md) Tj
+T* (    .nojekyll) Tj
+T* ( Express-App/) Tj
+T* (    server.js) Tj
+T* (    seed.js) Tj
+T* (    export.js) Tj
+T* (    package.json) Tj
+T* (    package-lock.json) Tj
+T* (    public/) Tj
+T* (    postman/) Tj
+T* ( Database-Exports/) Tj
+T* (    lesson.json) Tj
+T* (    order.json) Tj
+T* (    teacher.json) Tj
+T* ( README.md) Tj
+T* ( AI-USE-DECLARATION.md) Tj
+T* () Tj
+T* () Tj
+T* (Do **not** include:) Tj
+T* () Tj
+T* (text) Tj
+T* (node_modules/) Tj
+T* (.env) Tj
+T* (.git/) Tj
+T* (passwords) Tj
+T* (tokens) Tj
+T* () Tj
+T* () Tj
+ET
+endstream
+endobj
+64 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 65 0 R >>
+endobj
+65 0 obj
+<< /Length 2109 >>
+stream
+BT
+/F1 8 Tf
+10 TL
+40 805 Td
+(Before creating the final ZIP, make sure the Atlas exports and Postman collection represent) Tj
+T* (the final version of the project.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (58. README and Submission Text Links) Tj
+T* () Tj
+T* (The README and the coursework upload text area should contain the same four required links:) Tj
+T* () Tj
+T* (- **[Vue.js App] GitHub repository:** https://github.com/Lvish10/CST3144) Tj
+T* (- **[Vue.js App] GitHub Pages:** https://lvish10.github.io/CST3144/) Tj
+T* (- **[Express.js App] GitHub repository:** https://github.com/Lvish10/CST3144-Backend) Tj
+T* (- **[Express.js App] Render lessons route:**) Tj
+T* (https://m01016510-after-school.onrender.com/lessons) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (59. AI Use) Tj
+T* () Tj
+T* (Any AI use must be declared according to the module handbook/coursework instructions.) Tj
+T* () Tj
+T* (The final declaration should accurately describe how AI was actually used.) Tj
+T* () Tj
+T* (Do not rely on AI during the demonstration.) Tj
+T* () Tj
+T* (The important part is being able to explain and edit the code yourself.) Tj
+T* () Tj
+T* (---) Tj
+T* () Tj
+T* (60. Final Understanding Checklist) Tj
+T* () Tj
+T* (Before the demonstration I should personally be able to explain:) Tj
+T* () Tj
+T* (- how the page starts;) Tj
+T* (- how lessons are loaded;) Tj
+T* (- how sorting works;) Tj
+T* (- how backend search works;) Tj
+T* (- how Add to Cart changes Vue state;) Tj
+T* (- how checkout saves an order;) Tj
+T* (- how lesson spaces are updated;) Tj
+T* (- what middleware does;) Tj
+T* (- where Render logs come from;) Tj
+T* (- how teachers link to lessons;) Tj
+T* (- how enrolment is calculated;) Tj
+T* (- how My Enrolments works;) Tj
+T* (- how de-enrol changes both order and lesson data;) Tj
+T* (- how Postman tests the API;) Tj
+T* (- how Atlas stores the data;) Tj
+T* (- why the hosted backend keeps running without my laptop;) Tj
+T* (- how to rebuild the project locally from GitHub.) Tj
+T* () Tj
+T* (If I can explain those points comfortably, I understand the main technical flow of the) Tj
+T* (project.) Tj
+T* () Tj
+ET
+endstream
+endobj
+xref
+0 66
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000324 00000 n 
+0000000394 00000 n 
+0000000520 00000 n 
+0000002642 00000 n 
+0000002768 00000 n 
+0000004422 00000 n 
+0000004548 00000 n 
+0000006127 00000 n 
+0000006255 00000 n 
+0000007752 00000 n 
+0000007880 00000 n 
+0000009290 00000 n 
+0000009418 00000 n 
+0000010890 00000 n 
+0000011018 00000 n 
+0000012321 00000 n 
+0000012449 00000 n 
+0000014121 00000 n 
+0000014249 00000 n 
+0000015779 00000 n 
+0000015907 00000 n 
+0000017216 00000 n 
+0000017344 00000 n 
+0000018488 00000 n 
+0000018616 00000 n 
+0000020048 00000 n 
+0000020176 00000 n 
+0000021499 00000 n 
+0000021627 00000 n 
+0000022742 00000 n 
+0000022870 00000 n 
+0000024195 00000 n 
+0000024323 00000 n 
+0000025642 00000 n 
+0000025770 00000 n 
+0000027115 00000 n 
+0000027243 00000 n 
+0000028622 00000 n 
+0000028750 00000 n 
+0000030030 00000 n 
+0000030158 00000 n 
+0000031622 00000 n 
+0000031750 00000 n 
+0000033121 00000 n 
+0000033249 00000 n 
+0000034387 00000 n 
+0000034515 00000 n 
+0000036043 00000 n 
+0000036171 00000 n 
+0000037499 00000 n 
+0000037627 00000 n 
+0000038996 00000 n 
+0000039124 00000 n 
+0000040530 00000 n 
+0000040658 00000 n 
+0000042059 00000 n 
+0000042187 00000 n 
+0000044193 00000 n 
+0000044321 00000 n 
+0000045764 00000 n 
+0000045892 00000 n 
+0000048098 00000 n 
+0000048226 00000 n 
+trailer
+<< /Size 66 /Root 1 0 R >>
+startxref
+50388
+%%EOF
