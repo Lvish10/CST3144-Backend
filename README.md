@@ -75,3 +75,12 @@ Read `docs/API-GUIDE.md`, `docs/RENDER-GUIDE.md` and `docs/BACKEND-LOGGING-GUIDE
 The Postman collection and Local/Render environments are in `postman/`.
 
 This is a learning project. Phone lookup is not authentication. Separate order and lesson requests are not an atomic reservation system.
+
+
+## Audit and submission documentation
+- [Data model](docs/DATA-MODEL.md)
+- [Test matrix](docs/TEST-MATRIX.md)
+- [Evidence index](docs/EVIDENCE-INDEX.md)
+- [Final audit report](docs/FINAL-AUDIT-REPORT.md)
+- [Submission checklist](docs/SUBMISSION-CHECKLIST.md)
+- [Security guide](docs/SECURITY-GUIDE.md)
