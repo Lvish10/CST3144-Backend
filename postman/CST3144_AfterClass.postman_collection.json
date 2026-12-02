@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CST3144 AfterClass API",
-    "description": "Simple Postman collection for the CST3144 coursework core REST routes, challenges and static-image middleware.",
+    "description": "CST3144 coursework Postman collection. Request names match the labels printed in Render Runtime Logs.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -16,6 +16,14 @@
     {
       "key": "teacherId",
       "value": "77f000000000000000000001"
+    },
+    {
+      "key": "phone",
+      "value": "59001234"
+    },
+    {
+      "key": "orderId",
+      "value": ""
     }
   ],
   "item": [
@@ -39,6 +47,19 @@
         },
         {
           "name": "POST New Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Order created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body.orderId) pm.environment.set('orderId', body.orderId);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -49,7 +70,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Postman Student\",\n  \"phone\": \"59001234\",\n  \"lessonIDs\": [\n    \"{{lessonId}}\"\n  ],\n  \"numberOfSpaces\": 1,\n  \"items\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"name\": \"Postman Student\",\n  \"phone\": \"{{phone}}\",\n  \"lessonIDs\": [\n    \"{{lessonId}}\"\n  ],\n  \"numberOfSpaces\": 1,\n  \"items\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/orders",
@@ -221,6 +242,49 @@
               "path": [
                 "images",
                 "missing.svg"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Extra Enrolment Features",
+      "item": [
+        {
+          "name": "GET My Enrolments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/my-enrolments?phone={{phone}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "my-enrolments"
+              ],
+              "query": [
+                {
+                  "key": "phone",
+                  "value": "{{phone}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE One Enrolment",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/enrolments/{{orderId}}/{{lessonId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments",
+                "{{orderId}}",
+                "{{lessonId}}"
               ]
             }
           }
