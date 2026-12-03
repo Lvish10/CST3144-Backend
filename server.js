@@ -2,22 +2,13 @@
 // SECTION 1 - IMPORTS AND SETTINGS
 // I keep the server in sections so I can search SECTION in VS Code and quickly find a route.
 // ============================================================
-// dotenv reads the private .env file and places values such as MONGODB_URI in process.env.
 require('dotenv').config();
 
-// require() loads the packages/modules needed by this server.
 const express = require('express');
-
-// path helps build a safe absolute path to public/images.
 const path = require('path');
-
-// MongoClient connects to Atlas; ObjectId converts URL string IDs to MongoDB IDs.
 const { MongoClient, ObjectId } = require('mongodb');
 
-// app is the Express application where middleware and routes are registered.
 const app = express();
-
-// Render provides PORT automatically. Locally I fall back to 3000.
 const PORT = process.env.PORT || 3000;
 
 // This is the native MongoDB driver connection used by the Express server.
@@ -41,13 +32,11 @@ function nextRequestId() {
 }
 
 // Use the same request ID and a label such as DATABASE, RESULT or ERROR.
-// Small helper so every route can print consistent [REQ-xxxx] labelled steps.
 function logStep(req, label, message) {
   console.log(`[${req.requestId}] [${label}] ${message}`);
 }
 
 // I do not want a full phone number appearing in Render logs, so I mask most of it.
-// Mask sensitive phone values before printing them in logs.
 function maskPhone(phone) {
   const value = String(phone || '');
 
@@ -57,7 +46,6 @@ function maskPhone(phone) {
 }
 
 // Do the same for a phone number passed in the URL query string.
-// Also hide a phone value if it appears inside a query string such as ?phone=5900...
 function safeRequestUrl(originalUrl) {
   return String(originalUrl).replace(
     /([?&]phone=)[^&]*/i,
@@ -71,10 +59,8 @@ function safeRequestUrl(originalUrl) {
 // express.json() lets Express read JSON bodies from Vue/Postman.
 // The CORS headers allow my frontend (which is on another origin) to call this API.
 // ============================================================
-// Middleware: parse incoming application/json bodies and place the result in req.body.
 app.use(express.json());
 
-// CORS middleware: browsers block cross-origin API calls unless the backend explicitly allows them.
 app.use((req, res, next) => {
   const allowedOrigin = process.env.FRONTEND_ORIGIN || '*';
 
@@ -83,7 +69,6 @@ app.use((req, res, next) => {
   res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
 
   // A browser may check permission with OPTIONS before sending POST, PUT or DELETE.
-  // OPTIONS is a browser "preflight" check that may happen before POST/PUT/DELETE.
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
   }
@@ -110,7 +95,6 @@ app.use((req, res, next) => {
   logStep(req, 'TIME', new Date().toISOString());
 
   // 'finish' runs after the response is sent, so I can also log the status and total time.
-  // The finish event runs after Express has sent the response, so status/time can be logged.
   res.on('finish', () => {
     logStep(req, 'RESPONSE', `HTTP status: ${res.statusCode}`);
     logStep(req, 'TIME', `Completed in ${Date.now() - start} ms`);
@@ -138,7 +122,6 @@ app.use(
 );
 
 // If the file was not found by express.static(), this next middleware returns a clear 404.
-// This runs only if express.static() above could not find the requested image.
 app.use('/images', (req, res) => {
   logStep(req, 'RESULT', `Image not found: ${req.path}`);
 
@@ -152,7 +135,6 @@ app.use('/images', (req, res) => {
 // SECTION 6 - ROOT STATUS
 // A tiny route so I can quickly check that the hosted Express server is running.
 // ============================================================
-// Simple health/status route. It proves Express is running without querying Atlas.
 app.get('/', (req, res) => {
   logStep(req, 'ROUTE', 'GET /');
   logStep(req, 'ACTION', 'Returning a simple API status message.');
@@ -168,7 +150,6 @@ app.get('/', (req, res) => {
 // Used by loadLessons() in the Vue page and by the Postman GET All Lessons request.
 // It reads every document from the Atlas 'lesson' collection and returns them as JSON.
 // ============================================================
-// GET means "read". This route returns every lesson document as JSON.
 app.get('/lessons', async (req, res) => {
   try {
     logStep(req, 'ROUTE', 'GET /lessons');
@@ -178,8 +159,6 @@ app.get('/lessons', async (req, res) => {
     logStep(req, 'DATABASE', 'Collection: lesson');
     logStep(req, 'DATABASE', 'Operation: lesson.find({}).toArray()');
 
-    // find({}) means no filter, so every lesson matches.
-    // MongoDB find() returns a cursor; toArray() turns it into a JavaScript array.
     const lessons = await db
       .collection('lesson')
       .find({})
@@ -209,10 +188,8 @@ app.get('/lessons', async (req, res) => {
 // checkout() sends the completed order here.
 // This route checks the important fields, then saves one new document in the Atlas 'order' collection.
 // ============================================================
-// POST is used to create a new resource. Here it creates one order document.
 app.post('/orders', async (req, res) => {
   try {
-    // Destructuring takes the fields sent in the frontend/Postman JSON body.
     const {
       name,
       phone,
@@ -246,14 +223,12 @@ app.post('/orders', async (req, res) => {
       });
     }
 
-    // Build the exact document that will be inserted into the order collection.
     const order = {
       name: name.trim(),
       phone: phone.trim(),
       lessonIDs,
       numberOfSpaces,
       items: Array.isArray(items) ? items : [],
-      // Save the server time so orders can later be sorted newest first.
       createdAt: new Date()
     };
 
@@ -288,10 +263,8 @@ app.post('/orders', async (req, res) => {
 // Postman also uses it to prove that another allowed field, such as price, can be set directly.
 // $set is important here because I am saving the value supplied in the request, not only adding/subtracting.
 // ============================================================
-// PUT updates an existing lesson. :id is a route parameter available as req.params.id.
 app.put('/lessons/:id', async (req, res) => {
   try {
-    // Only these lesson attributes may be changed. This avoids blindly saving arbitrary request fields.
     const allowedFields = [
       'topic',
       'location',
@@ -300,7 +273,6 @@ app.put('/lessons/:id', async (req, res) => {
       'image'
     ];
 
-    // Build a new update object using only fields that were actually supplied.
     const update = {};
 
     for (const field of allowedFields) {
@@ -330,10 +302,7 @@ app.put('/lessons/:id', async (req, res) => {
     const lesson = await db
       .collection('lesson')
       .findOneAndUpdate(
-        // URL IDs arrive as strings; ObjectId converts the string to MongoDB's _id type.
         { _id: new ObjectId(req.params.id) },
-
-        // $set assigns the supplied values directly instead of only increasing/decreasing.
         { $set: update },
         { returnDocument: 'after' }
       );
@@ -371,7 +340,6 @@ app.put('/lessons/:id', async (req, res) => {
 // ============================================================
 app.get('/search', async (req, res) => {
   try {
-    // Query-string values come from req.query. Convert to string and trim whitespace.
     const query = String(req.query.q || '').trim();
 
     logStep(req, 'ROUTE', 'GET /search?q=');
@@ -406,11 +374,9 @@ app.get('/search', async (req, res) => {
     const lessons = await db
       .collection('lesson')
       .find({
-        // $or means a lesson matches when any one of these search conditions matches.
         $or: [
           {
             topic: {
-              // $regex performs partial text matching; i makes it case-insensitive.
               $regex: safeQuery,
               $options: 'i'
             }
@@ -422,7 +388,6 @@ app.get('/search', async (req, res) => {
             }
           },
           {
-            // price is numeric, so convert it to text before applying the same text search.
             $expr: {
               $regexMatch: {
                 input: { $toString: '$price' },
@@ -432,7 +397,6 @@ app.get('/search', async (req, res) => {
             }
           },
           {
-            // Same idea for availability/space.
             $expr: {
               $regexMatch: {
                 input: { $toString: '$space' },
@@ -517,7 +481,6 @@ app.get('/teachers/:id/lessons', async (req, res) => {
     logStep(req, 'DATABASE', 'Step 1 - Collection: teacher');
     logStep(req, 'DATABASE', 'Operation: teacher.findOne({ _id })');
 
-    // First read the teacher document so I can get its stored lessonIDs array.
     const teacher = await db
       .collection('teacher')
       .findOne({
@@ -543,7 +506,6 @@ app.get('/teachers/:id/lessons', async (req, res) => {
       `Associated lessonIDs: ${JSON.stringify(teacher.lessonIDs)}`
     );
 
-    // Teacher lesson IDs are stored as strings; map() converts each one to ObjectId for lesson._id matching.
     const lessonObjectIds = teacher.lessonIDs.map(
       id => new ObjectId(id)
     );
@@ -555,7 +517,6 @@ app.get('/teachers/:id/lessons', async (req, res) => {
       .collection('lesson')
       .find({
         _id: {
-          // $in means match any lesson whose _id appears in this array.
           $in: lessonObjectIds
         }
       })
@@ -590,7 +551,6 @@ app.get('/teachers/:id/lessons', async (req, res) => {
 // ============================================================
 app.get('/enrolment/:lessonid', async (req, res) => {
   try {
-    // :lessonid comes from the URL and identifies the lesson whose purchased slots we count.
     const lessonId = req.params.lessonid;
 
     logStep(req, 'ROUTE', 'GET /enrolment/:lessonid');
@@ -613,11 +573,9 @@ app.get('/enrolment/:lessonid', async (req, res) => {
 
     logStep(req, 'RESULT', `Matching order documents: ${orders.length}`);
 
-    // Start from zero and add each matching order's quantity to get total purchased slots.
     let enrolment = 0;
 
     for (const order of orders) {
-      // Newer orders keep quantities in items[]. If items is missing, the fallback below supports older orders.
       const item = Array.isArray(order.items)
         ? order.items.find(entry => entry.lessonId === lessonId)
         : null;
@@ -664,7 +622,6 @@ app.get('/enrolment/:lessonid', async (req, res) => {
 // ============================================================
 app.get('/my-enrolments', async (req, res) => {
   try {
-    // Phone is supplied in the query string and is used only as the lookup key for this coursework extra.
     const phone = String(req.query.phone || '').trim();
 
     logStep(req, 'ROUTE', 'GET /my-enrolments?phone=');
@@ -687,13 +644,11 @@ app.get('/my-enrolments', async (req, res) => {
     const orders = await db
       .collection('order')
       .find({ phone })
-      // -1 sorts newest orders first.
       .sort({ createdAt: -1 })
       .toArray();
 
     logStep(req, 'RESULT', `Orders found for that phone: ${orders.length}`);
 
-    // Build a frontend-friendly result by combining order quantities with current lesson details.
     const enrolments = [];
 
     for (const order of orders) {
@@ -722,7 +677,6 @@ app.get('/my-enrolments', async (req, res) => {
 
         if (!lesson) continue;
 
-        // Return only the fields the My Enrolments page needs to display.
         enrolments.push({
           orderId: order._id,
           lessonId: lesson._id,
@@ -770,7 +724,6 @@ app.get('/my-enrolments', async (req, res) => {
 // ============================================================
 app.delete('/enrolments/:orderId/:lessonId', async (req, res) => {
   try {
-    // Both values are path parameters from /enrolments/:orderId/:lessonId.
     const { orderId, lessonId } = req.params;
 
     logStep(req, 'ROUTE', 'DELETE /enrolments/:orderId/:lessonId');
@@ -797,12 +750,10 @@ app.delete('/enrolments/:orderId/:lessonId', async (req, res) => {
       });
     }
 
-    // Copy items before changing them so the in-memory order object is not modified directly.
     const items = Array.isArray(order.items)
       ? order.items.map(item => ({ ...item }))
       : [];
 
-    // findIndex() tells me which purchased lesson entry must be changed.
     const itemIndex = items.findIndex(
       item => item.lessonId === lessonId
     );
@@ -835,7 +786,6 @@ app.delete('/enrolments/:orderId/:lessonId', async (req, res) => {
       Number(order.numberOfSpaces || 0) - 1
     );
 
-    // Rebuild lessonIDs so it stays consistent with the remaining active items.
     const newLessonIDs = items.map(item => item.lessonId);
 
     logStep(req, 'DATABASE', 'Step 2 - Collection: order');
@@ -875,7 +825,6 @@ app.delete('/enrolments/:orderId/:lessonId', async (req, res) => {
       });
     }
 
-    // Removing one purchased slot makes one lesson space available again.
     const restoredSpace = Number(lesson.space || 0) + 1;
 
     logStep(req, 'DATABASE', 'Step 4 - Collection: lesson');
@@ -931,7 +880,6 @@ async function start() {
   console.log('[STARTUP] Connecting using native MongoDB Node.js driver...');
   console.log('[STARTUP] Target database:', process.env.DB_NAME || 'after_school');
 
-  // Wait for Atlas first. If the database connection fails, the web server should not pretend to be ready.
   await client.connect();
 
   db = client.db(
@@ -941,8 +889,6 @@ async function start() {
   console.log('[STARTUP] MongoDB Atlas connected successfully.');
   console.log('[STARTUP] Active database:', db.databaseName);
 
-  // Start accepting HTTP requests only after db has been assigned.
-  // 0.0.0.0 is needed for hosted environments such as Render.
   app.listen(PORT, '0.0.0.0', () => {
     console.log('[STARTUP] Express server running on port', PORT);
     console.log('');
@@ -966,7 +912,6 @@ async function start() {
   });
 }
 
-// Catch startup failures such as an invalid Atlas URI and stop the process with a non-zero exit code.
 start().catch(error => {
   console.error('[STARTUP ERROR]', error.message);
   process.exit(1);
