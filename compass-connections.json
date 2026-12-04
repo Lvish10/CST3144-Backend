@@ -1,0 +1,25 @@
+{
+  "type": "Compass Connections",
+  "version": {
+    "$numberInt": "1"
+  },
+  "connections": [
+    {
+      "id": "d344bc1c-3205-4c1a-8044-282f6540f168",
+      "lastUsed": {
+        "$date": {
+          "$numberLong": "1796373598548"
+        }
+      },
+      "favorite": {
+        "name": "after_school",
+        "color": "color1"
+      },
+      "savedConnectionType": "recent",
+      "connectionOptions": {
+        "connectionString": "mongodb+srv://justcause188_db_user@cst3144.uezkdqg.mongodb.net/?retryWrites=true&w=majority",
+        "oidc": {}
+      }
+    }
+  ]
+}
