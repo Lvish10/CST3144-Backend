@@ -1,1 +1,191 @@
-
+{
+  "info": {
+    "_postman_id": "fbcca63d-3863-4541-914d-3f04a5e8392b",
+    "name": "CST3144 - CW",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58887418",
+    "_collection_link": "https://go.postman.co/collection/58887418-fbcca63d-3863-4541-914d-3f04a5e8392b?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://m01016510-after-school.onrender.com/health",
+          "protocol": "https",
+          "host": [
+            "m01016510-after-school",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Retrieve all lessons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://m01016510-after-school.onrender.com/enrolments/ORDER_ID/LESSON_ID",
+          "protocol": "https",
+          "host": [
+            "m01016510-after-school",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "enrolments",
+            "ORDER_ID",
+            "LESSON_ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Retrieve teachers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://m01016510-after-school.onrender.com/teachers",
+          "protocol": "https",
+          "host": [
+            "m01016510-after-school",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "teachers"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get customer enrolments and Order IDs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://m01016510-after-school.onrender.com/my-enrolments?phone=123456",
+          "protocol": "https",
+          "host": [
+            "m01016510-after-school",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "my-enrolments"
+          ],
+          "query": [
+            {
+              "key": "phone",
+              "value": "123456"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create an order",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Test Student\",\r\n  \"phone\": \"59001234\",\r\n  \"lessonIDs\": [\r\n    \"66f000000000000000000009\"\r\n  ],\r\n  \"numberOfSpaces\": 1,\r\n  \"items\": [\r\n    {\r\n      \"lessonId\": \"66f000000000000000000009\",\r\n      \"quantity\": 1\r\n    }\r\n  ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://m01016510-after-school.onrender.com/orders",
+          "protocol": "https",
+          "host": [
+            "m01016510-after-school",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Remove an enrolment",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "https://m01016510-after-school.onrender.com/enrolments/<orderID>/<LessonID>",
+          "protocol": "https",
+          "host": [
+            "m01016510-after-school",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "enrolments",
+            "<orderID>",
+            "<LessonID>"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search lessons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update a lesson",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"price\": 25\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://m01016510-after-school.onrender.com/lessons/66f000000000000000000009",
+          "protocol": "https",
+          "host": [
+            "m01016510-after-school",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "lessons",
+            "66f000000000000000000009"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
